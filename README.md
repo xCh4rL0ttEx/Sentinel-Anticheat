@@ -16,13 +16,14 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.2.0)**
+**Working now (version 0.3.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
 - **Chat spam:** flags flooding and repeated messages
 - **Staff alerts:** staff get a chat message when a player is flagged
 - **Saved flags:** each player's flags are kept after they leave
+- **Staff commands:** view flags, kick players and turn checks on or off
 
 <img src="images/alerts.png" alt="Staff alerts in chat for reach, chat spam and fast break" width="100%">
 
@@ -30,7 +31,6 @@ This is a drawn preview with made-up players, so it may look slightly different 
 
 **Planned**
 
-- Staff commands to view flags, kick players and turn checks on or off
 - Fly, speed and killaura checks
 - Configurable responses such as kicks and bans
 - Sentinel-Database reporting and lookups
@@ -53,7 +53,7 @@ Nobody is kicked or banned automatically. A flag means "take a look", not "defin
 - A [Paper](https://papermc.io) 26.3 server
 - Java 25
 
-Players don't need to install anything.
+Players don't need to install anything. The server needs an internet connection the first time, so it can download Kotlin's library.
 
 ### Installation
 
@@ -78,6 +78,15 @@ To stop a player being checked:
 
 If you use a permissions plugin, `sentinel.staff` and `sentinel.bypass` do the same.
 
+### Commands
+
+| Command | What it does | Who can use it |
+| --- | --- | --- |
+| `/sentinel flags <player>` | Shows a player's flags, even if they've left | Staff |
+| `/sentinel kick <player> [reason]` | Kicks a player and tells staff | Operators, or `sentinel.kick` |
+| `/sentinel check <reach, fast-break or spam> <on or off>` | Turns a check on or off | Operators, or `sentinel.checks` |
+| `/sentinel reload` | Reloads the config | Operators, or `sentinel.reload` |
+
 ### Configuration
 
 All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel reload` after changing them.
@@ -97,7 +106,7 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 
 ### Building it
 
-You need Java 25.
+The plugin is written in Java and Kotlin. You need Java 25.
 
 ```
 ./gradlew build

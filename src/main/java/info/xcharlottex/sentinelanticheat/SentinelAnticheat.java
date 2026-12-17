@@ -3,7 +3,6 @@ package info.xcharlottex.sentinelanticheat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -25,6 +24,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         load();
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new Checks(this), this);
+        getCommand("sentinel").setExecutor(new SentinelCommand(this));
         getLogger().info(status());
     }
 
@@ -44,12 +44,20 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         to.sendMessage(Component.textOfChildren(settings.tag(), Component.space(), message).colorIfAbsent(NamedTextColor.WHITE));
     }
 
-    private void load() {
+    void load() {
         reloadConfig();
         settings = Settings.from(getConfig());
     }
 
-    private String status() {
+    /** Saved to config.yml, so it stays that way after a restart. */
+    void switchCheck(Check check, boolean on) {
+        reloadConfig();
+        getConfig().set(check.path + ".enabled", on);
+        saveConfig();
+        load();
+    }
+
+    String status() {
         List<String> running = settings.running();
         return "Sentinel-Anticheat is running. Checks on: " + (running.isEmpty() ? "none" : String.join(", ", running));
     }
@@ -61,18 +69,5 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (player.isOnline() && isStaff(player)) tell(player, Component.text(status()));
         }, JOIN_MESSAGE_DELAY);
-    }
-
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length != 1 || !args[0].equalsIgnoreCase("reload")) return false;
-        load();
-        tell(sender, Component.text("Config reloaded. " + status()));
-        return true;
-    }
-
-    @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        return args.length == 1 ? List.of("reload") : List.of();
     }
 }

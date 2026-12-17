@@ -1,9 +1,10 @@
 plugins {
     java
+    kotlin("jvm") version "2.5.0"
 }
 
 group = "info.xcharlottex"
-version = "0.2.0"
+version = "0.3.0"
 
 repositories {
     mavenCentral()
@@ -30,7 +31,7 @@ tasks.test {
 }
 
 tasks.processResources {
-    val props = mapOf("version" to version)
+    val props = mapOf("version" to version, "kotlin" to kotlin.coreLibrariesVersion)
     inputs.properties(props)
     filesMatching("plugin.yml") {
         expand(props)

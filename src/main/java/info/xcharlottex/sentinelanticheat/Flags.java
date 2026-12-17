@@ -1,5 +1,6 @@
 package info.xcharlottex.sentinelanticheat;
 
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
@@ -44,11 +45,18 @@ final class Flags {
 
     /** Saved on the player, so flags are kept after they leave. */
     private int save(Player player, Check check) {
-        NamespacedKey key = new NamespacedKey(plugin, "flags_" + check.path);
         PersistentDataContainer data = player.getPersistentDataContainer();
-        int total = data.getOrDefault(key, PersistentDataType.INTEGER, 0) + 1;
-        data.set(key, PersistentDataType.INTEGER, total);
+        int total = total(plugin, data, check) + 1;
+        data.set(key(plugin, check), PersistentDataType.INTEGER, total);
         return total;
+    }
+
+    static int total(SentinelAnticheat plugin, PersistentDataContainerView data, Check check) {
+        return data.getOrDefault(key(plugin, check), PersistentDataType.INTEGER, 0);
+    }
+
+    private static NamespacedKey key(SentinelAnticheat plugin, Check check) {
+        return new NamespacedKey(plugin, "flags_" + check.path);
     }
 
     private void alert(Player player, Check check, String details, int total) {
