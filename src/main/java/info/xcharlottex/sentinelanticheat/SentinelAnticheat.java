@@ -1,0 +1,78 @@
+package info.xcharlottex.sentinelanticheat;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.List;
+
+public final class SentinelAnticheat extends JavaPlugin implements Listener {
+
+    private static final long JOIN_MESSAGE_DELAY = 40L;
+
+    private Settings settings;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        load();
+        getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(new Checks(this), this);
+        getLogger().info(status());
+    }
+
+    Settings settings() {
+        return settings;
+    }
+
+    boolean isStaff(Player player) {
+        return player.hasPermission("sentinel.staff") || player.getScoreboardTags().contains(settings.staffTag());
+    }
+
+    boolean canBypass(Player player) {
+        return player.hasPermission("sentinel.bypass") || player.getScoreboardTags().contains(settings.bypassTag());
+    }
+
+    void tell(CommandSender to, Component message) {
+        to.sendMessage(Component.textOfChildren(settings.tag(), Component.space(), message).colorIfAbsent(NamedTextColor.WHITE));
+    }
+
+    private void load() {
+        reloadConfig();
+        settings = Settings.from(getConfig());
+    }
+
+    private String status() {
+        List<String> running = settings.running();
+        return "Sentinel-Anticheat is running. Checks on: " + (running.isEmpty() ? "none" : String.join(", ", running));
+    }
+
+    /** Tell staff it's working when they join. */
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (player.isOnline() && isStaff(player)) tell(player, Component.text(status()));
+        }, JOIN_MESSAGE_DELAY);
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length != 1 || !args[0].equalsIgnoreCase("reload")) return false;
+        load();
+        tell(sender, Component.text("Config reloaded. " + status()));
+        return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        return args.length == 1 ? List.of("reload") : List.of();
+    }
+}

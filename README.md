@@ -1,0 +1,139 @@
+# Sentinel-Anticheat
+
+<img src="images/icon.png" alt="Sentinel-Anticheat shield" width="96">
+
+Sentinel-Anticheat is an anti-cheat plugin for Minecraft Java servers running Paper. It detects hacked clients and cheating behavior, built to work alongside [Sentinel-Database](https://sentinel-database.org).
+
+Cheating ruins the experience for everyone else on a server. Sentinel-Anticheat gives server owners a way to catch it, act on it, and share what they learn with the wider community.
+
+---
+
+## Overview
+
+Sentinel-Anticheat watches for the signs of hacked clients and unfair play on your server. When something looks wrong, it flags the player so you can review and respond. It is being built to connect with Sentinel-Database, a community project that logs, verifies and archives player behavior across servers, tracks repeat offenders, and shares intelligence with security networks.
+
+Together, the two projects aim to make it harder for known cheaters to move from server to server unnoticed.
+
+## Features
+
+**Working now (version 0.2.0)**
+
+- **Reach:** flags players who hit things from too far away
+- **Fast break:** flags players who break too many blocks at once
+- **Chat spam:** flags flooding and repeated messages
+- **Staff alerts:** staff get a chat message when a player is flagged
+- **Saved flags:** each player's flags are kept after they leave
+
+**Planned**
+
+- Staff commands to view flags, kick players and turn checks on or off
+- Fly, speed and killaura checks
+- Configurable responses such as kicks and bans
+- Sentinel-Database reporting and lookups
+
+It looks at what players do in the world. It can't see which client someone is using.
+
+## How It Works
+
+1. A player joins or plays on your server.
+2. The checks watch for things a normal player can't do.
+3. Each suspicious action is a strike. Enough strikes in a short time make a flag, so one lag spike isn't enough.
+4. Staff are alerted in chat and the flag is saved.
+
+Nobody is kicked or banned automatically. A flag means "take a look", not "definitely cheating".
+
+## Getting Started
+
+### Requirements
+
+- A [Paper](https://papermc.io) 26.3 server
+- Java 25
+
+Players don't need to install anything.
+
+### Installation
+
+1. Download the `.jar` from [Releases](https://github.com/xCh4rL0ttEx/xCh4rL0ttEx-Sentinel-Anticheat/releases), or the newest build from the [Actions tab](https://github.com/xCh4rL0ttEx/xCh4rL0ttEx-Sentinel-Anticheat/actions).
+2. Put it in your server's `plugins` folder.
+3. Restart the server.
+4. Join. Operators will see "Sentinel-Anticheat is running" in chat.
+
+### Staff
+
+Operators get alerts automatically. To give them to someone else:
+
+```
+/tag PlayerName add sentinel_staff
+```
+
+To stop a player being checked:
+
+```
+/tag PlayerName add sentinel_bypass
+```
+
+If you use a permissions plugin, `sentinel.staff` and `sentinel.bypass` do the same.
+
+### Configuration
+
+All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel reload` after changing them.
+
+| Setting | What it does |
+| --- | --- |
+| `enabled` | Turns a check on or off |
+| `max-distance`, `max-per-second`, `max-messages` | How strict each check is |
+| `strikes` and `strike-window` | How many strikes make a flag, and over how many seconds |
+| `tag` and `highlight` | The name and colors used in chat messages |
+| `alert-cooldown` | Seconds between alerts for the same player |
+
+### Good to know
+
+- Tree chopping and vein mining plugins can set off the fast break check. Raise `max-per-second` or turn it off if you use one.
+- Plugins that let players hit from further away can set off the reach check.
+
+### Building it
+
+You need Java 25.
+
+```
+./gradlew build
+```
+
+The `.jar` will be in `build/libs`.
+
+## Sentinel-Database Integration
+
+[Sentinel-Database](https://sentinel-database.org) is a community project that tracks Minecraft hackers and hack clients. This part is planned and not built yet. Once connected, Sentinel-Anticheat will be able to:
+
+- Report confirmed detections to the database
+- Check joining players against known repeat offenders
+- Help build a shared record that benefits other servers
+
+It will be optional, and the anticheat runs on its own without it.
+
+## Contributing
+
+Contributions are welcome. If you want to help:
+
+1. Fork the repository
+2. Create a branch for your change
+3. Commit your work with a clear message
+4. Open a pull request describing what you changed and why
+
+Bug reports, detection ideas and false positive reports are especially useful. Please open an issue with as much detail as you can.
+
+## Reporting False Positives
+
+No anti-cheat is perfect. If a legitimate player is flagged, open an issue with the check that triggered, what the player was doing, and any logs you have. This helps keep detections accurate and fair.
+
+## Community
+
+Join the community on [Discord](https://discord.com/invite/ETujuybCGW) for support, discussion and updates.
+
+## License
+
+Released under the [GNU General Public License v3.0](LICENSE).
+
+## Disclaimer
+
+Sentinel-Anticheat is not affiliated with or endorsed by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios.

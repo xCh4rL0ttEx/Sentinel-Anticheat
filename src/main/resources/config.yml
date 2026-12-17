@@ -1,0 +1,44 @@
+# Change these to make the checks stricter or more relaxed.
+# Then run /sentinel reload
+
+# Players with this tag get the alerts. Operators always get them.
+staff-tag: sentinel_staff
+
+# Players with this tag are never checked.
+bypass-tag: sentinel_bypass
+
+# Shown at the start of every message.
+tag: "<white>[<#577BFF>Sentinel-<#CECACA>AC<white>]"
+
+# Colour for check names.
+highlight: "#577BFF"
+
+# Seconds between alerts for the same player and check.
+alert-cooldown: 5
+
+# Hitting things from too far away. Normal reach is 3 blocks.
+# Gear that gives extra reach is allowed for.
+reach:
+  enabled: true
+  max-distance: 4.5
+  spear-extra: 2
+  strikes: 3
+  strike-window: 30
+
+# Breaking too many blocks in one second.
+# Turn this off or raise it if you use a tree chopping or vein mining plugin.
+fast-break:
+  enabled: true
+  max-per-second: 30
+  strikes: 2
+  strike-window: 30
+
+# Sending messages too quickly, or the same one over and over.
+spam:
+  enabled: true
+  max-messages: 5
+  message-window: 5
+  max-repeats: 3
+  repeat-window: 20
+  strikes: 1
+  strike-window: 30

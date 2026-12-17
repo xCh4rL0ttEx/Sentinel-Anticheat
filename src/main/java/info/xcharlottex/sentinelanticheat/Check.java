@@ -1,0 +1,16 @@
+package info.xcharlottex.sentinelanticheat;
+
+/** The checks, with the name staff see and where each one is in config.yml. */
+enum Check {
+    REACH("Reach", "reach"),
+    FAST_BREAK("Fast break", "fast-break"),
+    SPAM("Chat spam", "spam");
+
+    final String label;
+    final String path;
+
+    Check(String label, String path) {
+        this.label = label;
+        this.path = path;
+    }
+}

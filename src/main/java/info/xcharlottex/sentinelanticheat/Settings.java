@@ -1,0 +1,69 @@
+package info.xcharlottex.sentinelanticheat;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/** Everything read from config.yml. */
+record Settings(
+        String staffTag,
+        String bypassTag,
+        Component tag,
+        TextColor highlight,
+        long alertCooldown,
+        Map<Check, Rule> rules,
+        double maxDistance,
+        double spearExtra,
+        int maxPerSecond,
+        ChatHistory.Limits chat) {
+
+    private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
+
+    /** How many strikes make a flag, and over how long. */
+    record Rule(boolean enabled, int strikes, long windowMillis) {
+    }
+
+    static Settings from(FileConfiguration config) {
+        Map<Check, Rule> rules = new EnumMap<>(Check.class);
+        for (Check check : Check.values()) {
+            rules.put(check, new Rule(
+                    config.getBoolean(check.path + ".enabled"),
+                    Math.max(1, config.getInt(check.path + ".strikes")),
+                    seconds(config, check.path + ".strike-window")));
+        }
+        TextColor highlight = TextColor.fromHexString(config.getString("highlight", ""));
+        return new Settings(
+                config.getString("staff-tag", ""),
+                config.getString("bypass-tag", ""),
+                MiniMessage.miniMessage().deserialize(config.getString("tag", "")),
+                highlight == null ? SENTINEL_BLUE : highlight,
+                seconds(config, "alert-cooldown"),
+                rules,
+                config.getDouble("reach.max-distance"),
+                config.getDouble("reach.spear-extra"),
+                Math.max(1, config.getInt("fast-break.max-per-second")),
+                new ChatHistory.Limits(
+                        Math.max(1, config.getInt("spam.max-messages")),
+                        seconds(config, "spam.message-window"),
+                        Math.max(1, config.getInt("spam.max-repeats")),
+                        seconds(config, "spam.repeat-window")));
+    }
+
+    boolean on(Check check) {
+        return rules.get(check).enabled();
+    }
+
+    List<String> running() {
+        return Arrays.stream(Check.values()).filter(this::on).map(check -> check.label).toList();
+    }
+
+    private static long seconds(FileConfiguration config, String path) {
+        return Math.round(config.getDouble(path) * 1000);
+    }
+}

@@ -1,0 +1,23 @@
+name: Sentinel-Anticheat
+prefix: Sentinel-AC
+version: "${version}"
+main: info.xcharlottex.sentinelanticheat.SentinelAnticheat
+api-version: "26.3"
+author: xCh4rL0ttEx
+website: https://github.com/xCh4rL0ttEx/xCh4rL0ttEx-Sentinel-Anticheat
+description: Anti-cheat for Minecraft Java. Alerts staff to suspicious players.
+commands:
+  sentinel:
+    description: Reload the config
+    usage: /sentinel reload
+    permission: sentinel.reload
+permissions:
+  sentinel.staff:
+    description: Get alerts when a player is flagged
+    default: op
+  sentinel.bypass:
+    description: Never be checked
+    default: false
+  sentinel.reload:
+    description: Use /sentinel reload
+    default: op

@@ -1,0 +1,74 @@
+package info.xcharlottex.sentinelanticheat;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Turns strikes into flags, saves them and tells staff. */
+final class Flags {
+
+    private record Key(UUID player, Check check) {
+    }
+
+    private final SentinelAnticheat plugin;
+    private final RecentTimes<Key> strikes = new RecentTimes<>();
+    private final Map<Key, Long> lastAlert = new HashMap<>();
+
+    Flags(SentinelAnticheat plugin) {
+        this.plugin = plugin;
+    }
+
+    /** One strike could just be lag, so it takes a few to make a flag. */
+    void strike(Player player, Check check, String details) {
+        Settings.Rule rule = plugin.settings().rules().get(check);
+        Key key = new Key(player.getUniqueId(), check);
+        long now = System.currentTimeMillis();
+        if (strikes.add(key, now, rule.windowMillis()) < rule.strikes()) return;
+
+        strikes.clear(key);
+        int total = save(player, check);
+
+        Long last = lastAlert.get(key);
+        if (last != null && now - last < plugin.settings().alertCooldown()) return;
+        lastAlert.put(key, now);
+        alert(player, check, details, total);
+    }
+
+    /** Saved on the player, so flags are kept after they leave. */
+    private int save(Player player, Check check) {
+        NamespacedKey key = new NamespacedKey(plugin, "flags_" + check.path);
+        PersistentDataContainer data = player.getPersistentDataContainer();
+        int total = data.getOrDefault(key, PersistentDataType.INTEGER, 0) + 1;
+        data.set(key, PersistentDataType.INTEGER, total);
+        return total;
+    }
+
+    private void alert(Player player, Check check, String details, int total) {
+        String end = " (" + details + "). Total: " + total;
+        Component message = Component.textOfChildren(
+                Component.text(player.getName()).decorate(TextDecoration.BOLD),
+                Component.text(" flagged for "),
+                Component.text(check.label, plugin.settings().highlight()),
+                Component.text(end));
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (plugin.isStaff(online)) plugin.tell(online, message);
+        }
+        plugin.getLogger().warning(player.getName() + " flagged for " + check.label + end);
+    }
+
+    void forget(UUID player) {
+        for (Check check : Check.values()) {
+            Key key = new Key(player, check);
+            strikes.clear(key);
+            lastAlert.remove(key);
+        }
+    }
+}
