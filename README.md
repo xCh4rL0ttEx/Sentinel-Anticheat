@@ -1,6 +1,6 @@
-# Sentinel-Anticheat
+<img src="images/banner.png" alt="Sentinel Anticheat: anti-cheat for Minecraft Java servers" width="100%">
 
-<img src="images/icon.png" alt="Sentinel-Anticheat shield" width="96">
+# Sentinel-Anticheat
 
 Sentinel-Anticheat is an anti-cheat plugin for Minecraft Java servers running Paper. It detects hacked clients and cheating behavior, built to work alongside [Sentinel-Database](https://sentinel-database.org).
 
@@ -23,6 +23,10 @@ Together, the two projects aim to make it harder for known cheaters to move from
 - **Chat spam:** flags flooding and repeated messages
 - **Staff alerts:** staff get a chat message when a player is flagged
 - **Saved flags:** each player's flags are kept after they leave
+
+<img src="images/alerts.png" alt="Staff alerts in chat for reach, chat spam and fast break" width="100%">
+
+This is a drawn preview with made-up players, so it may look slightly different in the game.
 
 **Planned**
 
