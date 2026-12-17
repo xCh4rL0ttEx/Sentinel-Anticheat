@@ -73,7 +73,7 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onMove(event: PlayerMoveEvent) {
         val player = event.player
-        val to = event.to ?: return
+        val to = event.to
         if (!plugin.settings().on(Check.SPEED) || plugin.canBypass(player) || event.from.world != to.world) return
         val state = state(player)
         if (now() < state.graceUntil || now() < state.slipperyUntil || isExempt(player, quick = true)) {
