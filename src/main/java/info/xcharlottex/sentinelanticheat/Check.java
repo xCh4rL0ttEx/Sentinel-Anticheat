@@ -4,7 +4,10 @@ package info.xcharlottex.sentinelanticheat;
 enum Check {
     REACH("Reach", "reach"),
     FAST_BREAK("Fast break", "fast-break"),
-    SPAM("Chat spam", "spam");
+    SPAM("Chat spam", "spam"),
+    FLY("Fly", "fly"),
+    SPEED("Speed", "speed"),
+    KILLAURA("Killaura", "killaura");
 
     final String label;
     final String path;

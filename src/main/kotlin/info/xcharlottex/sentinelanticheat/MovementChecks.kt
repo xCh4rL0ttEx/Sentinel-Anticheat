@@ -1,0 +1,140 @@
+package info.xcharlottex.sentinelanticheat
+
+import org.bukkit.Bukkit
+import org.bukkit.GameMode
+import org.bukkit.attribute.Attribute
+import org.bukkit.entity.Player
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerChangedWorldEvent
+import org.bukkit.event.player.PlayerMoveEvent
+import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.event.player.PlayerRespawnEvent
+import org.bukkit.event.player.PlayerTeleportEvent
+import org.bukkit.event.player.PlayerVelocityEvent
+import org.bukkit.potion.PotionEffectType
+import java.util.Locale
+import java.util.UUID
+import kotlin.math.hypot
+import kotlin.math.max
+
+/** The fly and speed checks. */
+internal class MovementChecks(private val plugin: SentinelAnticheat, private val flags: Flags) : Listener {
+
+    private class State {
+        var floating = 0
+        var lastY = Double.NaN
+        var graceUntil = 0L
+        var slipperyUntil = 0L
+        val moves = ArrayDeque<Double>()
+    }
+
+    private val states = HashMap<UUID, State>()
+
+    fun start() {
+        Bukkit.getScheduler().runTaskTimer(plugin, Runnable { tick() }, 20L, TICKS)
+    }
+
+    private fun state(player: Player) = states.getOrPut(player.uniqueId) { State().also { it.graceUntil = now() + GRACE } }
+
+    private fun now() = System.currentTimeMillis()
+
+    private fun tick() {
+        val settings = plugin.settings()
+        if (!settings.on(Check.FLY) && !settings.on(Check.SPEED)) return
+        for (player in Bukkit.getOnlinePlayers()) {
+            if (plugin.canBypass(player)) continue
+            val state = state(player)
+            val y = player.location.y
+            if (isExempt(player)) {
+                pause(state, GRACE)
+            } else if (Surroundings.onSlipperyBlocks(player)) {
+                state.slipperyUntil = now() + GRACE
+            }
+            if (settings.on(Check.FLY) && now() >= state.graceUntil) checkFly(player, state, y)
+            state.lastY = y
+        }
+    }
+
+    private fun checkFly(player: Player, state: State, y: Double) {
+        state.floating = when {
+            Surroundings.onGround(player) -> 0
+            !state.lastY.isNaN() && y > state.lastY - 0.05 -> state.floating + TICKS.toInt()
+            else -> 0
+        }
+        val jumpBoost = player.getPotionEffect(PotionEffectType.JUMP_BOOST)?.amplifier?.plus(1) ?: 0
+        if (state.floating > plugin.settings().maxAirTicks() + jumpBoost * 4) {
+            flags.strike(player, Check.FLY, String.format(Locale.ROOT, "floated for %.1f seconds", state.floating / 20.0))
+            state.floating = 0
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onMove(event: PlayerMoveEvent) {
+        val player = event.player
+        val to = event.to ?: return
+        if (!plugin.settings().on(Check.SPEED) || plugin.canBypass(player) || event.from.world != to.world) return
+        val state = state(player)
+        if (now() < state.graceUntil || now() < state.slipperyUntil || isExempt(player, quick = true)) {
+            state.moves.clear()
+            return
+        }
+
+        state.moves.addLast(hypot(to.x - event.from.x, to.z - event.from.z))
+        if (state.moves.size > SPEED_SAMPLE) state.moves.removeFirst()
+        if (state.moves.size < SPEED_SAMPLE) return
+
+        val average = state.moves.average()
+        if (average > normalSpeed(player) * plugin.settings().speedMultiplier()) {
+            flags.strike(player, Check.SPEED, String.format(Locale.ROOT, "moving %.1f blocks a second", average * 20))
+            state.moves.clear()
+        }
+    }
+
+    /** Walking speed per tick, with sprinting, potions and plugins included. */
+    private fun normalSpeed(player: Player): Double {
+        val attribute = player.getAttribute(Attribute.MOVEMENT_SPEED)?.value ?: 0.1
+        return attribute * max(1.0, player.walkSpeed / 0.2)
+    }
+
+    /** Things that move players in ways the checks can't follow. */
+    private fun isExempt(player: Player, quick: Boolean = false): Boolean {
+        if (player.gameMode == GameMode.CREATIVE || player.gameMode == GameMode.SPECTATOR) return true
+        if (player.allowFlight || player.isFlying || player.isGliding || player.isRiptiding || player.isDead) return true
+        if (player.isInsideVehicle || player.isClimbing || player.isInWater || player.isInLava || player.isSwimming) return true
+        if (player.hasPotionEffect(PotionEffectType.LEVITATION) || player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) return true
+        return !quick && Surroundings.nearTrickyBlocks(player)
+    }
+
+    private fun pause(state: State, millis: Long) {
+        state.graceUntil = max(state.graceUntil, now() + millis)
+        state.floating = 0
+        state.moves.clear()
+    }
+
+    // knockback, explosions, wind charges and teleports all need a moment
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onVelocity(event: PlayerVelocityEvent) = pause(state(event.player), KNOCKBACK_GRACE)
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onTeleport(event: PlayerTeleportEvent) = pause(state(event.player), GRACE)
+
+    @EventHandler
+    fun onRespawn(event: PlayerRespawnEvent) = pause(state(event.player), GRACE)
+
+    @EventHandler
+    fun onWorldChange(event: PlayerChangedWorldEvent) = pause(state(event.player), GRACE)
+
+    @EventHandler
+    fun onQuit(event: PlayerQuitEvent) {
+        states.remove(event.player.uniqueId)
+    }
+
+    private companion object {
+        const val TICKS = 2L
+        const val GRACE = 2500L
+        const val KNOCKBACK_GRACE = 3000L
+        const val SPEED_SAMPLE = 10
+    }
+}

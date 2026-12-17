@@ -32,9 +32,9 @@ final class Checks implements Listener {
     private final RecentTimes<UUID> breaks = new RecentTimes<>();
     private final ChatHistory chat = new ChatHistory();
 
-    Checks(SentinelAnticheat plugin) {
+    Checks(SentinelAnticheat plugin, Flags flags) {
         this.plugin = plugin;
-        this.flags = new Flags(plugin);
+        this.flags = flags;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

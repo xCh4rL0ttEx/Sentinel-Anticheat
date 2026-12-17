@@ -23,7 +23,12 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         saveDefaultConfig();
         load();
         getServer().getPluginManager().registerEvents(this, this);
-        getServer().getPluginManager().registerEvents(new Checks(this), this);
+        Flags flags = new Flags(this);
+        MovementChecks movement = new MovementChecks(this, flags);
+        getServer().getPluginManager().registerEvents(new Checks(this, flags), this);
+        getServer().getPluginManager().registerEvents(movement, this);
+        getServer().getPluginManager().registerEvents(new CombatChecks(this, flags), this);
+        movement.start();
         getCommand("sentinel").setExecutor(new SentinelCommand(this));
         getLogger().info(status());
     }
@@ -46,6 +51,9 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
 
     void load() {
         reloadConfig();
+        // adds settings from newer versions to an older config.yml
+        getConfig().options().copyDefaults(true);
+        saveConfig();
         settings = Settings.from(getConfig());
     }
 

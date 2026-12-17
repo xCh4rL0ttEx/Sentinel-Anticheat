@@ -16,11 +16,14 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.3.0)**
+**Working now (version 0.4.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
 - **Chat spam:** flags flooding and repeated messages
+- **Fly:** flags players who float in the air without falling
+- **Speed:** flags players who move much faster than they should
+- **Killaura:** flags players who hit lots of targets at once, or hit things they aren't looking at
 - **Staff alerts:** staff get a chat message when a player is flagged
 - **Saved flags:** each player's flags are kept after they leave
 - **Staff commands:** view flags, kick players and turn checks on or off
@@ -31,7 +34,6 @@ This is a drawn preview with made-up players, so it may look slightly different 
 
 **Planned**
 
-- Fly, speed and killaura checks
 - Configurable responses such as kicks and bans
 - Sentinel-Database reporting and lookups
 
@@ -84,7 +86,7 @@ If you use a permissions plugin, `sentinel.staff` and `sentinel.bypass` do the s
 | --- | --- | --- |
 | `/sentinel flags <player>` | Shows a player's flags, even if they've left | Staff |
 | `/sentinel kick <player> [reason]` | Kicks a player and tells staff | Operators, or `sentinel.kick` |
-| `/sentinel check <reach, fast-break or spam> <on or off>` | Turns a check on or off | Operators, or `sentinel.checks` |
+| `/sentinel check <check> <on or off>` | Turns a check on or off | Operators, or `sentinel.checks` |
 | `/sentinel reload` | Reloads the config | Operators, or `sentinel.reload` |
 
 ### Configuration
@@ -94,7 +96,7 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | Setting | What it does |
 | --- | --- |
 | `enabled` | Turns a check on or off |
-| `max-distance`, `max-per-second`, `max-messages` | How strict each check is |
+| `max-distance`, `max-per-second`, `max-messages`, `max-air-seconds`, `max-times-normal`, `max-targets`, `max-angle` | How strict each check is |
 | `strikes` and `strike-window` | How many strikes make a flag, and over how many seconds |
 | `tag` and `highlight` | The name and colors used in chat messages |
 | `alert-cooldown` | Seconds between alerts for the same player |
@@ -103,6 +105,8 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 
 - Tree chopping and vein mining plugins can set off the fast break check. Raise `max-per-second` or turn it off if you use one.
 - Plugins that let players hit from further away can set off the reach check.
+- Plugins that give flight or change walking speed are allowed for. Plugins that launch players, like jump pads, may set off fly or speed.
+- New settings are added to your `config.yml` automatically when you update.
 
 ### Building it
 

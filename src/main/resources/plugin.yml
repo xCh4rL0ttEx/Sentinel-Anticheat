@@ -14,7 +14,7 @@ commands:
     usage: |
       /sentinel flags <player>
       /sentinel kick <player> [reason]
-      /sentinel check <reach|fast-break|spam> <on|off>
+      /sentinel check <check> <on|off>
       /sentinel reload
 permissions:
   sentinel.staff:

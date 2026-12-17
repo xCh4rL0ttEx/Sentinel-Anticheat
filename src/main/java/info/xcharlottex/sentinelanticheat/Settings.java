@@ -21,7 +21,11 @@ record Settings(
         double maxDistance,
         double spearExtra,
         int maxPerSecond,
-        ChatHistory.Limits chat) {
+        ChatHistory.Limits chat,
+        int maxAirTicks,
+        double speedMultiplier,
+        int maxTargets,
+        double maxAngle) {
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
 
@@ -52,7 +56,11 @@ record Settings(
                         Math.max(1, config.getInt("spam.max-messages")),
                         seconds(config, "spam.message-window"),
                         Math.max(1, config.getInt("spam.max-repeats")),
-                        seconds(config, "spam.repeat-window")));
+                        seconds(config, "spam.repeat-window")),
+                (int) Math.max(5, Math.round(config.getDouble("fly.max-air-seconds") * 20)),
+                Math.max(1.5, config.getDouble("speed.max-times-normal")),
+                Math.max(2, config.getInt("killaura.max-targets")),
+                Math.max(45, config.getDouble("killaura.max-angle")));
     }
 
     boolean on(Check check) {

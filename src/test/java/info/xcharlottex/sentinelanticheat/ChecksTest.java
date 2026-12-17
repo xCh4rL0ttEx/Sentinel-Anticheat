@@ -61,7 +61,11 @@ class ChecksTest {
     void defaultConfigLoads() throws Exception {
         try (var file = new InputStreamReader(getClass().getResourceAsStream("/config.yml"), StandardCharsets.UTF_8)) {
             Settings settings = Settings.from(YamlConfiguration.loadConfiguration(file));
-            assertEquals(List.of("Reach", "Fast break", "Chat spam"), settings.running());
+            assertEquals(List.of("Reach", "Fast break", "Chat spam", "Fly", "Speed", "Killaura"), settings.running());
+            assertEquals(20, settings.maxAirTicks());
+            assertEquals(4, settings.speedMultiplier());
+            assertEquals(4, settings.maxTargets());
+            assertEquals(90, settings.maxAngle());
             assertEquals(4.5, settings.maxDistance());
             assertEquals(30, settings.maxPerSecond());
             assertEquals(LIMITS, settings.chat());

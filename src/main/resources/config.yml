@@ -42,3 +42,28 @@ spam:
   repeat-window: 20
   strikes: 1
   strike-window: 30
+
+# Staying in the air without falling. A normal jump lasts about half a second.
+# Elytra, water, ladders, slime, knockback and jump boost are allowed for.
+fly:
+  enabled: true
+  max-air-seconds: 1
+  strikes: 3
+  strike-window: 30
+
+# Moving too fast. 4 means four times their normal walking or sprinting speed,
+# over half a second. Speed potions, ice and knockback are allowed for.
+speed:
+  enabled: true
+  max-times-normal: 4
+  strikes: 3
+  strike-window: 30
+
+# Hitting lots of different targets at once, or hitting things they aren't looking at.
+# max-angle is in degrees, 90 means anything beside or behind them.
+killaura:
+  enabled: true
+  max-targets: 4
+  max-angle: 90
+  strikes: 3
+  strike-window: 30
