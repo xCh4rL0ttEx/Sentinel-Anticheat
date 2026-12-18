@@ -2,7 +2,7 @@
 
 # Sentinel-Anticheat
 
-Sentinel-Anticheat is an anti-cheat plugin for Minecraft Java servers running Paper. It detects hacked clients and cheating behavior, built to work alongside [Sentinel-Database](https://sentinel-database.org).
+Sentinel-Anticheat is an anti-cheat plugin for Minecraft Java servers running Paper. It detects hacked clients and cheating behavior.
 
 Cheating ruins the experience for everyone else on a server. Sentinel-Anticheat gives server owners a way to catch it, act on it, and share what they learn with the wider community.
 
@@ -10,7 +10,7 @@ Cheating ruins the experience for everyone else on a server. Sentinel-Anticheat 
 
 ## Overview
 
-Sentinel-Anticheat watches for the signs of hacked clients and unfair play on your server. When something looks wrong, it flags the player so you can review and respond. It is being built to connect with Sentinel-Database, a community project that logs, verifies and archives player behavior across servers, tracks repeat offenders, and shares intelligence with security networks.
+Sentinel-Anticheat watches for the signs of hacked clients and unfair play on your server. When something looks wrong, it flags the player so you can review and respond.
 
 Together, the two projects aim to make it harder for known cheaters to move from server to server unnoticed.
 
@@ -35,7 +35,6 @@ This is a drawn preview with made-up players, so it may look slightly different 
 **Planned**
 
 - Configurable responses such as kicks and bans
-- Sentinel-Database reporting and lookups
 
 It looks at what players do in the world. It can't see which client someone is using.
 
@@ -117,16 +116,6 @@ The plugin is written in Java and Kotlin. You need Java 25.
 ```
 
 The `.jar` will be in `build/libs`.
-
-## Sentinel-Database Integration
-
-[Sentinel-Database](https://sentinel-database.org) is a community project that tracks Minecraft hackers and hack clients. This part is planned and not built yet. Once connected, Sentinel-Anticheat will be able to:
-
-- Report confirmed detections to the database
-- Check joining players against known repeat offenders
-- Help build a shared record that benefits other servers
-
-It will be optional, and the anticheat runs on its own without it.
 
 ## Contributing
 
