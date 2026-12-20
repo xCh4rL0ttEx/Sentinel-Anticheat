@@ -25,7 +25,8 @@ record Settings(
         int maxAirTicks,
         double speedMultiplier,
         int maxTargets,
-        double maxAngle) {
+        double maxAngle,
+        Punishments.Rules punishments) {
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
 
@@ -60,7 +61,16 @@ record Settings(
                 (int) Math.max(5, Math.round(config.getDouble("fly.max-air-seconds") * 20)),
                 Math.max(1.5, config.getDouble("speed.max-times-normal")),
                 Math.max(2, config.getInt("killaura.max-targets")),
-                Math.max(45, config.getDouble("killaura.max-angle")));
+                Math.max(45, config.getDouble("killaura.max-angle")),
+                new Punishments.Rules(
+                        config.getBoolean("punishments.enabled"),
+                        Math.max(60_000, Math.round(config.getDouble("punishments.window-minutes") * 60_000)),
+                        Math.max(0, config.getInt("punishments.kick-at")),
+                        Math.max(0, config.getInt("punishments.ban-at")),
+                        Punishments.length(config.getString("punishments.ban-length")),
+                        config.getBoolean("punishments.punish-staff"),
+                        config.getString("punishments.kick-message", "Kicked for suspicious activity."),
+                        config.getString("punishments.ban-message", "Banned for suspicious activity.")));
     }
 
     boolean on(Check check) {

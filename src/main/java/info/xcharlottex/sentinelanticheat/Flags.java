@@ -20,11 +20,13 @@ final class Flags {
     }
 
     private final SentinelAnticheat plugin;
+    private final Punishments punishments;
     private final RecentTimes<Key> strikes = new RecentTimes<>();
     private final Map<Key, Long> lastAlert = new HashMap<>();
 
-    Flags(SentinelAnticheat plugin) {
+    Flags(SentinelAnticheat plugin, Punishments punishments) {
         this.plugin = plugin;
+        this.punishments = punishments;
     }
 
     /** One strike could just be lag, so it takes a few to make a flag. */
@@ -36,6 +38,7 @@ final class Flags {
 
         strikes.clear(key);
         int total = save(player, check);
+        punishments.flagged(player.getUniqueId(), player.getName());
 
         Long last = lastAlert.get(key);
         if (last != null && now - last < plugin.settings().alertCooldown()) return;

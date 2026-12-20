@@ -7,7 +7,8 @@ enum Check {
     SPAM("Chat spam", "spam"),
     FLY("Fly", "fly"),
     SPEED("Speed", "speed"),
-    KILLAURA("Killaura", "killaura");
+    KILLAURA("Killaura", "killaura"),
+    INVALID_MOVEMENT("Invalid movement", "invalid-movement");
 
     final String label;
     final String path;

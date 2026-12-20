@@ -16,7 +16,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.4.0)**
+**Working now (version 0.5.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
@@ -24,6 +24,8 @@ Together, the two projects aim to make it harder for known cheaters to move from
 - **Fly:** flags players who float in the air without falling
 - **Speed:** flags players who move much faster than they should
 - **Killaura:** flags players who hit lots of targets at once, or hit things they aren't looking at
+- **Invalid movement:** flags players Paper kicks for impossible movement, which hack clients often cause
+- **Kicks and bans:** players with too many flags in a short time are kicked, then banned
 - **Staff alerts:** staff get a chat message when a player is flagged
 - **Saved flags:** each player's flags are kept after they leave
 - **Staff commands:** view flags, kick players and turn checks on or off
@@ -31,10 +33,6 @@ Together, the two projects aim to make it harder for known cheaters to move from
 <img src="images/alerts.png" alt="Staff alerts in chat for reach, chat spam and fast break" width="100%">
 
 This is a drawn preview with made-up players, so it may look slightly different in the game.
-
-**Planned**
-
-- Configurable responses such as kicks and bans
 
 It looks at what players do in the world. It can't see which client someone is using.
 
@@ -44,8 +42,9 @@ It looks at what players do in the world. It can't see which client someone is u
 2. The checks watch for things a normal player can't do.
 3. Each suspicious action is a strike. Enough strikes in a short time make a flag, so one lag spike isn't enough.
 4. Staff are alerted in chat and the flag is saved.
+5. Flags from every check add up. By default, 3 flags within 30 minutes gets a kick, and 5 gets a 7 day ban. Staff are told each time.
 
-Nobody is kicked or banned automatically. A flag means "take a look", not "definitely cheating".
+You can change the numbers, the ban length and the messages, or turn punishments off so flags are only alerts. Staff are never punished unless you turn that on.
 
 ## Getting Started
 
@@ -99,6 +98,12 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `strikes` and `strike-window` | How many strikes make a flag, and over how many seconds |
 | `tag` and `highlight` | The name and colors used in chat messages |
 | `alert-cooldown` | Seconds between alerts for the same player |
+| `punishments.enabled` | Turns automatic kicks and bans on or off |
+| `punishments.window-minutes` | Flags only add up if they happen within this many minutes |
+| `punishments.kick-at` and `punishments.ban-at` | How many flags get a kick or a ban. 0 turns that step off |
+| `punishments.ban-length` | How long bans last, like `30m`, `12h`, `7d`, `2w` or `forever` |
+| `punishments.punish-staff` | Whether staff can be kicked or banned too |
+| `punishments.kick-message` and `punishments.ban-message` | What the player sees |
 
 ### Good to know
 
@@ -106,6 +111,8 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 - Plugins that let players hit from further away can set off the reach check.
 - Plugins that give flight or change walking speed are allowed for. Plugins that launch players, like jump pads, may set off fly or speed.
 - New settings are added to your `config.yml` automatically when you update.
+- Bans use the server's normal ban list, so `/pardon PlayerName` lifts one early.
+- Test hack clients in plain modes. Teleport or packet reach often makes Paper kick you straight away, which now counts as an Invalid movement flag.
 
 ### Building it
 

@@ -67,3 +67,26 @@ killaura:
   max-angle: 90
   strikes: 3
   strike-window: 30
+
+# Paper kicks players whose client sends impossible movement, which hack clients
+# often do (like teleport reach). This counts each of those kicks as a flag.
+invalid-movement:
+  enabled: true
+  strikes: 1
+  strike-window: 30
+
+# Kick or ban players who get too many flags, from any checks added together.
+# Set kick-at or ban-at to 0 to turn that step off.
+punishments:
+  enabled: true
+  # Flags only count if they happen within this many minutes of each other
+  window-minutes: 30
+  kick-at: 3
+  ban-at: 5
+  # How long bans last, like 30m, 12h, 7d or 2w. Use "forever" for no end.
+  ban-length: 7d
+  # Staff (operators or the staff tag) can be punished too
+  punish-staff: false
+  kick-message: "Kicked for suspicious activity. Keep it fair."
+  ban-message: "Banned for suspicious activity. If this is wrong, contact the staff team."
+

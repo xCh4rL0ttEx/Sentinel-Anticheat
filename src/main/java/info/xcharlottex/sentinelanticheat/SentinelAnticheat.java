@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
@@ -17,13 +18,14 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     private static final long JOIN_MESSAGE_DELAY = 40L;
 
     private Settings settings;
+    private Flags flags;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         load();
         getServer().getPluginManager().registerEvents(this, this);
-        Flags flags = new Flags(this);
+        flags = new Flags(this, new Punishments(this));
         MovementChecks movement = new MovementChecks(this, flags);
         getServer().getPluginManager().registerEvents(new Checks(this, flags), this);
         getServer().getPluginManager().registerEvents(movement, this);
@@ -77,5 +79,14 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (player.isOnline() && isStaff(player)) tell(player, Component.text(status()));
         }, JOIN_MESSAGE_DELAY);
+    }
+
+    /** Paper kicks clients that send impossible movement, which hack clients often do. Count it as a flag. */
+    @EventHandler
+    public void onServerKick(PlayerKickEvent event) {
+        if (event.getCause() != PlayerKickEvent.Cause.INVALID_PLAYER_MOVEMENT) return;
+        Player player = event.getPlayer();
+        if (!settings.on(Check.INVALID_MOVEMENT) || canBypass(player)) return;
+        flags.strike(player, Check.INVALID_MOVEMENT, "kicked by the server for impossible movement, likely a hack client");
     }
 }
