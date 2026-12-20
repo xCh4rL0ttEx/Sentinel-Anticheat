@@ -60,7 +60,6 @@ final class Punishments {
     static String describe(Duration length) {
         if (length == null) return "forever";
         long minutes = length.toMinutes();
-        if (minutes % (60 * 24 * 7) == 0) return plural(minutes / (60 * 24 * 7), "week");
         if (minutes % (60 * 24) == 0) return plural(minutes / (60 * 24), "day");
         if (minutes % 60 == 0) return plural(minutes / 60, "hour");
         return plural(minutes, "minute");

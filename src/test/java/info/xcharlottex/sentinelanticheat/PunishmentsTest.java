@@ -39,7 +39,7 @@ class PunishmentsTest {
     @Test
     void describesLengths() {
         assertEquals("7 days", Punishments.describe(Duration.ofDays(7)));
-        assertEquals("2 weeks", Punishments.describe(Duration.ofDays(14)));
+        assertEquals("14 days", Punishments.describe(Duration.ofDays(14)));
         assertEquals("1 hour", Punishments.describe(Duration.ofHours(1)));
         assertEquals("30 minutes", Punishments.describe(Duration.ofMinutes(30)));
         assertEquals("forever", Punishments.describe(null));
