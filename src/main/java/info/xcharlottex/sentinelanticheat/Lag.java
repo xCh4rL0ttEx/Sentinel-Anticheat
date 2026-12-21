@@ -64,9 +64,12 @@ final class Lag implements Listener {
         Channel channel;
     }
 
-    private static final java.util.Set<PotionEffectType> MOVEMENT_EFFECTS = java.util.Set.of(
-            PotionEffectType.SPEED, PotionEffectType.SLOWNESS, PotionEffectType.JUMP_BOOST, PotionEffectType.LEVITATION,
-            PotionEffectType.SLOW_FALLING, PotionEffectType.DOLPHINS_GRACE);
+    // loaded when first needed, the effect list only exists on a running server
+    private static final class Effects {
+        static final java.util.Set<PotionEffectType> MOVEMENT = java.util.Set.of(
+                PotionEffectType.SPEED, PotionEffectType.SLOWNESS, PotionEffectType.JUMP_BOOST, PotionEffectType.LEVITATION,
+                PotionEffectType.SLOW_FALLING, PotionEffectType.DOLPHINS_GRACE);
+    }
 
     record Spot(long time, BoundingBox box) {
     }
@@ -200,7 +203,7 @@ final class Lag implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEffect(EntityPotionEffectEvent event) {
         // only effects that change how a player moves, beacons refresh the rest all the time
-        if (event.getEntity() instanceof Player player && MOVEMENT_EFFECTS.contains(event.getModifiedType())) changed(player);
+        if (event.getEntity() instanceof Player player && Effects.MOVEMENT.contains(event.getModifiedType())) changed(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
