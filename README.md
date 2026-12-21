@@ -10,58 +10,83 @@ Cheating ruins the experience for everyone else on a server. Sentinel-Anticheat 
 
 ## Overview
 
-Sentinel-Anticheat watches for the signs of hacked clients and unfair play on your server. When something looks wrong, it flags the player so you can review and respond.
+Sentinel-Anticheat watches for the signs of hacked clients and unfair play on your server. When something looks wrong it flags the player, and depending on how serious it is, it alerts staff, kicks them or bans them.
 
-Together, the two projects aim to make it harder for known cheaters to move from server to server unnoticed.
+It also links up with [Sentinel-Database](https://sentinel-database.org), a community archive of known cheaters. Bans on your server are shared as reports, and players who were caught cheating elsewhere are flagged to your staff the moment they join. Together, the two projects make it harder for known cheaters to move from server to server unnoticed.
 
 ## Features
 
-**Working now (version 0.11.0)**
+**Working now (version 0.15.0)**
 
-- **Reach:** flags players who hit things from too far away
-- **Fast break:** flags players who break too many blocks at once
-- **Chat spam:** flags flooding and repeated messages
-- **Fly:** flags players who float in the air without falling
-- **Speed:** flags players who move much faster than they should
-- **Killaura:** flags players who hit several targets at once, hit things they aren't looking at, hit through walls, or snap their view onto targets right before hitting
-- **Criticals:** flags players who land critical hits without really jumping or falling
-- **Boat fly:** flags boats that stay up in the air instead of falling
-- **No fall:** flags players who say they're on the ground while falling, to skip fall damage
-- **Jesus:** flags players walking on top of water or lava
-- **Step:** flags players who step straight up a full block or more without jumping
-- **No slow:** flags players moving at full speed while eating, blocking or drawing a bow
-- **Fast place:** flags players who place too many blocks in a second
-- **Auto clicker:** flags players who attack too many times in a second
-- **Timer:** flags sped-up games sending more than 20 movement updates a second
-- **Spider:** flags climbing straight up walls with no ladder or vines
-- **High jump:** flags jumping higher than a normal jump
-- **Glide:** flags falling slower than gravity
-- **Phase:** flags moving into solid blocks
-- **Velocity:** flags players who don't get knocked back when hit
-- **Elytra fly:** flags hovering with an elytra, or speeds no firework could give
-- **Fast ladder:** flags climbing ladders and vines too fast
-- **Fast bow:** flags shooting a bow too many times a second
-- **Fast eat:** flags eating or drinking faster than the game allows
-- **Auto totem:** flags a new totem going in the offhand straight after one pops
-- **Scaffold:** flags placing blocks without looking at where they go
-- **Nuker:** flags breaking blocks they aren't looking at
-- **Ghost hand:** flags opening chests and other blocks through walls
-- **X-ray:** alerts staff when someone finds far more rare ores than mining would
-- **Impossible look:** flags looking further up or down than the game allows
-- **Invalid movement:** flags players Paper kicks for impossible movement, which hack clients often cause
-- **Kicks and bans:** each check kicks or bans by itself depending on how serious it is, and repeat offenders are banned
-- **Discord alerts:** flags, kicks and bans can be sent to a Discord channel through a webhook
-- **Sentinel-Database:** automatic bans are sent to [Sentinel-Database](https://sentinel-database.org) as Java reports for staff to review, and players are checked when they join
+**31 checks**
+
+- **Combat:** Reach, Killaura (several targets at once, hitting things they aren't looking at, hitting through walls, snapping onto targets), Criticals, Auto clicker, Velocity, Fast bow, Auto totem, Impossible look
+- **Movement:** Fly, Speed, Boat fly, No fall, Jesus, Step, No slow, Timer, Spider, High jump, Glide, Phase, Elytra fly, Fast ladder, Invalid movement
+- **World:** Fast break, Fast place, Scaffold, Nuker, Ghost hand, X-ray, Fast eat
+- **Chat:** Chat spam
+
+<details>
+<summary>What each check looks for</summary>
+
+| Check | Flags players who... |
+| --- | --- |
+| Reach | hit things from too far away |
+| Killaura | hit several targets at once, hit things they aren't looking at, hit through walls, or snap their view onto targets right before hitting |
+| Criticals | land critical hits without really jumping or falling |
+| Auto clicker | attack too many times in a second |
+| Velocity | don't get knocked back when hit |
+| Fast bow | shoot a bow too many times a second |
+| Auto totem | get a new totem in their offhand straight after one pops |
+| Impossible look | look further up or down than the game allows |
+| Fly | float in the air without falling |
+| Speed | move much faster than they should |
+| Boat fly | keep a boat up in the air instead of falling |
+| No fall | say they're on the ground while falling, to skip fall damage |
+| Jesus | walk on top of water or lava |
+| Step | step straight up a full block or more without jumping |
+| No slow | move at full speed while eating, blocking or drawing a bow |
+| Timer | speed their game up, sending more than 20 movement updates a second |
+| Spider | climb straight up walls with no ladder or vines |
+| High jump | jump higher than a normal jump |
+| Glide | fall slower than gravity |
+| Phase | move into solid blocks |
+| Elytra fly | hover with an elytra, or reach speeds no firework could give |
+| Fast ladder | climb ladders and vines too fast |
+| Invalid movement | get kicked by Paper for impossible movement, which hack clients often cause |
+| Fast break | break too many blocks at once |
+| Fast place | place too many blocks in a second |
+| Scaffold | place blocks without looking at where they go |
+| Nuker | break blocks they aren't looking at |
+| Ghost hand | open chests and other blocks through walls |
+| X-ray | find far more rare ores than mining would (alerts staff) |
+| Fast eat | eat or drink faster than the game allows |
+| Chat spam | flood the chat or repeat messages |
+
+</details>
+
+**Punishments**
+
+- **Kicks and bans by severity:** each check alerts, kicks or bans depending on how sure it can be, and repeat offenders are banned
+- **Coloured kick and ban screens:** players see why they were removed and when their ban ends, and the same screen shows if they try to rejoin
+
+**Staff tools**
+
 - **Staff menu:** `/sentinel` opens a menu to manage players, checks and punishments, no commands needed
 - **Staff alerts:** staff get a chat message whenever a player is flagged, kicked or banned
+- **Discord alerts:** flags, kicks, bans and known cheaters joining can be posted in a Discord channel
 - **Saved flags:** each player's flags are kept after they leave
 
+**Sentinel-Database link**
+
+- **Connects by itself:** no setup, the server signs itself up the first time it starts
+- **Shares bans:** automatic bans are sent as reports, with a picture of the detection log as evidence
+- **Checks players on join:** staff are warned when someone with confirmed reports joins
 
 <img src="images/alerts.png" alt="Staff alerts in chat for reach, chat spam and fast break" width="100%">
 
 This is a drawn preview with made-up players, so it may look slightly different in the game.
 
-It looks at what players do in the world. It can't see which client someone is using.
+It looks at what players do in the world. It can't see inside someone's client, only what that client sends to the server.
 
 ## How It Works
 
@@ -78,8 +103,76 @@ It looks at what players do in the world. It can't see which client someone is u
 | Phase, Velocity, Elytra fly, X-ray, Invalid movement | Alert staff (newer or harder to prove, so watch them first) |
 
 6. Repeat offenders are banned. By default, 3 flags from any checks within 30 minutes is a 7 day ban, even if each one was only a kick.
+7. When Sentinel-AC bans someone by itself, it sends a report to Sentinel-Database (see [Sentinel-Database](#sentinel-database) below).
 
 You can change what each check does in the staff menu or in `config.yml`, or turn punishments off so flags are only alerts. Staff are never punished unless you turn that on.
+
+### Kick and ban screens
+
+Kicked and banned players get a coloured screen instead of plain white text. It shows the Sentinel-AC tag, a red "You have been banned" or gold "You have been kicked", the reason, and when the ban ends. Banned players see the same screen if they try to rejoin.
+
+<img src="images/ban-screen.png" alt="The Sentinel-AC ban screen, showing the reason and when the ban ends" width="100%">
+
+This is a drawn preview. The last line comes from `config.yml` and can be changed, with colours.
+
+## Sentinel-Database
+
+[Sentinel-Database](https://sentinel-database.org) is a community archive of Minecraft cheaters, run by the Sentinel-Database staff team. Sentinel-AC links each server to it, so a cheater caught on one server is known on the others.
+
+### Setting it up
+
+There's nothing to set up. The first time Sentinel-AC starts, it signs your server up, saves its own key in `config.yml`, and logs this in the console:
+
+```
+Connected to Sentinel-Database as Your Server Name. The key has been saved in config.yml.
+```
+
+Your server shows up under its MOTD. To use a different name, set `database.server-name` and run `/sentinel reload`. Open `/sentinel` and right-click **Sentinel-Database** to check it's connected.
+
+> [!WARNING]
+> Don't change, delete or share `database.api-key` in `config.yml`. It links your server to Sentinel-Database. If it's removed, your server signs up again as a brand new server and loses its history, and anyone who has it can send reports as your server.
+
+### Reporting bans
+
+When Sentinel-AC bans someone by itself, it sends Sentinel-Database a Java report. The report includes:
+
+- the player's name and UUID, the check that banned them, how many flags they had and how long the ban is
+- a **detection log** of their last 30 minutes: every detection with the time, the check, what was measured (like "4.80 blocks" for reach), and the ping and server TPS at that moment
+- the player's client brand (vanilla, fabric, forge and so on) and their all-time flags on your server
+
+The log is drawn as a picture and attached to the report as evidence, so Sentinel-Database staff can see exactly what was caught:
+
+<img src="images/evidence.png" alt="An example detection log, with flags in red and laggy readings in orange" width="100%">
+
+This example uses made-up data. Flags are shown in red, and ping or TPS turns orange when lag could be involved.
+
+Reports arrive as **pending**. Nothing is made public until Sentinel-Database staff have reviewed the report and confirmed it. Each player is reported at most once a day per server, and bans made by staff from the menu are not reported.
+
+### Checking players when they join
+
+When someone joins, Sentinel-AC looks them up. If they have confirmed reports, staff get a chat message like this:
+
+```
+[Sentinel-AC] ExamplePlayer has 3 confirmed reports on Sentinel-Database (Killaura, Reach). Threat: HIGH [View]
+```
+
+Clicking **[View]** opens their Sentinel-Database profile. If Discord alerts are on, an alert is posted there too. Players are only warned about, never kicked, so your staff decide what to do. Lookups are remembered for 10 minutes, so players rejoining don't cause extra lookups.
+
+### What's shared
+
+| Sent to Sentinel-Database | When |
+| --- | --- |
+| Your server's name, plugin version and (if you set it) address | When the server signs up and while connected |
+| The banned player's name, UUID, client brand, detection log and flags | When Sentinel-AC bans someone by itself |
+| A joining player's name and UUID | When someone joins, to look them up |
+
+Player coordinates are never sent, so nobody can find bases from a report.
+
+Players who think they were reported by mistake can appeal on the [Sentinel-Database Appeals page](https://sentinel-database.org/Appeals).
+
+### Turning it off
+
+Set `database.enabled` to `false` in `config.yml`, or left-click **Sentinel-Database** in `/sentinel`. You can also keep the link but turn off just one part with `database.report-bans` or `database.check-on-join`.
 
 ## Getting Started
 
@@ -88,13 +181,13 @@ You can change what each check does in the staff menu or in `config.yml`, or tur
 - A [Paper](https://papermc.io) 26.3 server
 - Java 25
 
-Players don't need to install anything. The server needs an internet connection the first time, so it can download Kotlin's library.
+Players don't need to install anything. The server needs an internet connection the first time, so it can download Kotlin's library, and to reach Sentinel-Database.
 
 ### Installation
 
 1. Download the `.jar` from [Releases](https://github.com/xCh4rL0ttEx/Sentinel-Anticheat/releases), or the newest build from the [Actions tab](https://github.com/xCh4rL0ttEx/Sentinel-Anticheat/actions).
 2. Put it in your server's `plugins` folder.
-3. Restart the server.
+3. Restart the server. It connects to Sentinel-Database by itself.
 4. Join. Operators will see "Sentinel-Anticheat is running" in chat the first time they join.
 
 ### Staff
@@ -120,34 +213,21 @@ Staff type `/sentinel` to open a menu:
 - **Players:** everyone online, most flagged first. Click someone to see their flags, teleport to them, kick, ban (click twice to confirm) or clear their flags
 - **Checks:** left-click a check to turn it on or off, right-click to change what it does (alert, kick or ban)
 - **Punishments:** left-click to turn automatic kicks and bans on or off, right-click to choose whether staff can be punished too (handy for testing)
+- **Sentinel-Database:** left-click to turn the link on or off, right-click to check it's connected
 - **Reload config:** load changes made to `config.yml`
 - **Discord alerts:** turn them on or off, or right-click to send a test message
-- **Sentinel-Database:** turn it on or off, or right-click to test the server key
 
 Every change made in the menu is saved to `config.yml`.
 
 ### Discord alerts
 
-Sentinel-AC can post flags, kicks and bans in a Discord channel, with the player's head next to each one.
+Sentinel-AC can post flags, kicks, bans and known cheaters joining in a Discord channel, with the player's head next to each one.
 
 1. In Discord, open the channel's settings, then **Integrations**, **Webhooks**, **New Webhook**, and **Copy Webhook URL**.
 2. In `config.yml`, paste it into `discord.webhook-url` and set `discord.enabled` to `true`.
 3. Run `/sentinel reload`, then open `/sentinel` and right-click **Discord alerts** to send a test message.
 
 You can choose which of flags, kicks and bans get sent, and change the name and picture the messages come from. Keep the webhook URL private, because anyone with it can post in that channel.
-
-### Sentinel-Database
-
-Sentinel-AC can link up with [Sentinel-Database](https://sentinel-database.org), so cheaters caught on one server are known on the others.
-
-- **Reporting bans:** when Sentinel-AC bans someone automatically, it sends a Java report with the check, flag count and ban length, plus a detection log of the last 30 minutes (each detection's measured values, ping and server TPS, and the player's client brand) so staff have proof to review. The log is sent as a picture that shows up as evidence on the report. No coordinates are sent. Reports wait as pending until Sentinel-Database staff review them, so nothing goes public on its own. Each player is only reported once a day per server.
-- **Checking players:** when someone joins, Sentinel-AC looks them up. If they have confirmed reports, staff get a message with their threat level and a link to their profile (and a Discord alert if those are on).
-
-There's nothing to set up. The first time Sentinel-AC starts, it signs the server up with Sentinel-Database and saves its own key in `config.yml` under `database.api-key`. Don't change, delete or share that key: if it's removed, the server signs up again as a new server.
-
-- Set `database.server-name` to choose the name your server shows up as (it uses the MOTD otherwise).
-- Open `/sentinel` and right-click **Sentinel-Database** to check it's connected.
-- Don't want to share bans or check players? Set `database.enabled` to `false`.
 
 ### Commands
 
@@ -161,6 +241,8 @@ The menu does everything, but these still work, including from the console.
 | `/sentinel check <check> <on or off>` | Turns a check on or off | Operators, or `sentinel.checks` |
 | `/sentinel reload` | Reloads the config | Operators, or `sentinel.reload` |
 
+Banning from the menu needs operator or `sentinel.ban`.
+
 ### Configuration
 
 All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel reload` after changing them.
@@ -170,21 +252,21 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `enabled` | Turns a check on or off |
 | `max-distance`, `max-per-second`, `max-messages`, `max-air-seconds`, `max-times-normal`, `max-targets`, `max-angle`, `max-snap`, `through-walls`, `min-height`, `max-cps` | How strict each check is |
 | `strikes` and `strike-window` | How many strikes make a flag, and over how many seconds |
+| `action` | What a check does when it flags someone: `alert`, `kick` or `ban` |
 | `tag` and `highlight` | The name and colors used in chat messages |
 | `alert-cooldown` | Seconds between alerts for the same player |
 | `punishments.enabled` | Turns automatic kicks and bans on or off |
-| `action` | What a check does when it flags someone: `alert`, `kick` or `ban` |
 | `punishments.ban-at` and `punishments.window-minutes` | How many flags from any checks, within how many minutes, get a ban. 0 turns this off |
 | `punishments.ban-length` | How long bans last, like `30m`, `12h`, `7d`, `2w` or `forever` |
 | `punishments.punish-staff` | Whether staff can be kicked or banned too |
-| `punishments.kick-message` and `punishments.ban-message` | The last line of the coloured kick and ban screens, under the title, reason and ban end time. Supports colours like `<gray>` or `<#577BFF>`, and `{check}` becomes the check's name |
+| `punishments.kick-message` and `punishments.ban-message` | The last line of the kick and ban screens. Supports colours like `<gray>` or `<#577BFF>`, and `{check}` becomes the check's name |
 | `discord.enabled` and `discord.webhook-url` | Sends alerts to a Discord channel |
-| `discord.flags`, `discord.kicks`, `discord.bans` | Which alerts get sent to Discord |
+| `discord.flags`, `discord.kicks`, `discord.bans` | Which alerts get sent to Discord. Known cheater alerts follow `discord.flags` |
 | `database.enabled` | Links the server to Sentinel-Database (on by default) |
-| `database.server-name` and `database.server-address` | How your server shows up to Sentinel-Database staff |
-| `database.api-key` | Filled in by itself. Don't change or delete it |
+| `database.server-name` and `database.server-address` | How your server shows up to Sentinel-Database staff. A blank name uses the MOTD |
+| `database.api-key` | Filled in by itself. Don't change, delete or share it |
 | `database.report-bans` and `database.check-on-join` | Report automatic bans, and look players up when they join |
-| `database.alert-at` and `database.alert-pending` | How many confirmed reports before staff are warned, and whether pending ones count |
+| `database.alert-at` and `database.alert-pending` | How many confirmed reports before staff are warned, and whether reports still waiting for review count too |
 
 ### Good to know
 
@@ -193,9 +275,12 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 - Plugins that give flight or change walking speed are allowed for. Plugins that launch players, like jump pads, may set off fly or speed.
 - Very fast bridging can reach the fast place limit. Raise `fast-place.max-per-second` if it flags real players.
 - Boats on ice, in bubble columns and on slime are allowed for by boat fly.
-- New settings are added to your `config.yml` automatically when you update.
+- New settings are added to your `config.yml` automatically when you update, and your comments are kept.
 - Bans use the server's normal ban list, so `/pardon PlayerName` lifts one early.
-- Test hack clients in plain modes. Teleport or packet reach often makes Paper kick you straight away, which now counts as an Invalid movement flag.
+- Test hack clients in plain modes. Teleport or packet reach often makes Paper kick you straight away, which counts as an Invalid movement flag.
+- To test punishments on yourself, right-click **Punishments** in `/sentinel` so staff can be punished too. Remember that test bans are reported to Sentinel-Database as well.
+- If the console says it couldn't reach Sentinel-Database, check the server can make outgoing connections to `sentinel-database.org`. It tries again on the next restart or reload.
+- Some hosts have no fonts installed and can't draw pictures. The detection log is sent as text instead.
 
 ### Building it
 
@@ -217,6 +302,8 @@ Contributions are welcome. If you want to help:
 4. Open a pull request describing what you changed and why
 
 Bug reports, detection ideas and false positive reports are especially useful. Please open an issue with as much detail as you can.
+
+For problems with a report on Sentinel-Database itself, use the [Sentinel-Database Support Centre](https://sentinel-database.org/Support) or the [Appeals page](https://sentinel-database.org/Appeals).
 
 ## Reporting False Positives
 
