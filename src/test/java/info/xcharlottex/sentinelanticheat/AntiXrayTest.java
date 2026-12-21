@@ -44,6 +44,15 @@ class AntiXrayTest {
     void modesReadBack() {
         assertEquals(AntiXray.Mode.OFF, AntiXray.Mode.of(false, 2));
         assertEquals(AntiXray.Mode.HIDE, AntiXray.Mode.of(true, 1));
-        assertEquals(AntiXray.Mode.FAKE, AntiXray.Mode.of(true, 3));
+        assertEquals(AntiXray.Mode.FAKE, AntiXray.Mode.of(true, 2));
+        assertEquals(AntiXray.Mode.LAYERED, AntiXray.Mode.of(true, 3));
+    }
+
+    @Test
+    void layeredUsesEngineThreeWithFakeOres() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        AntiXray.write(yaml, AntiXray.Mode.LAYERED, false);
+        assertEquals(3, yaml.getInt(P + "engine-mode"));
+        assertTrue(yaml.getStringList(P + "hidden-blocks").contains("air"));
     }
 }

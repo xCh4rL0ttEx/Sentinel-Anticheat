@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.20.0)**
+**Working now (version 0.20.1)**
 
 **31 checks**
 
@@ -74,7 +74,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 **Anti-Xray**
 
 - **Hides ores:** turns on Paper's built-in anti-xray in one click, so x-ray clients can't see ores through stone
-- **Two strengths:** ores look like stone, or hidden areas are filled with fake ores
+- **Three strengths:** ores look like stone, hidden areas are filled with random fake ores, or with whole layers of them
 - **Works with the X-ray check:** anyone who still mines suspiciously well is flagged
 
 **Bedrock players (Geyser)**
@@ -158,7 +158,8 @@ Open `/sentinel` and click **Anti-Xray**, then choose:
 | --- | --- | --- |
 | **Off** | Every ore | None |
 | **Hide ores** | Ores out of sight look like stone | Lightest |
-| **Fake ores** | Hidden areas are full of fake ores, so they can't tell what's real | A little more |
+| **Fake ores** | Hidden areas are full of random fake ores, so they can't tell what's real | A little more |
+| **Layered fake ores** | Hidden areas are filled with whole layers of fake ores, so it looks like sheets of diamonds, gold and redstone | Between the two |
 
 It's set for every Overworld and Nether world, with the right ores for each (diamonds, iron, gold and the rest in the Overworld, ancient debris, gold and quartz in the Nether). The End is left alone, since it has no ores. Ores still appear as normal the moment a player actually uncovers them.
 
@@ -304,7 +305,7 @@ Staff type `/sentinel` to open a menu:
 - **Players:** everyone online, most flagged first. Click someone to see their flags, spectate, teleport to them, freeze them, turn on verbose mode, see their replays, kick, ban (click twice to confirm) or clear their flags
 - **Checks:** left-click a check to turn it on or off, right-click to change what it does (alert, kick or ban)
 - **Punishments:** left-click to turn automatic kicks and bans on or off, right-click to choose whether staff can be punished too (handy for testing)
-- **Anti-Xray:** turn Paper's anti-xray on, off, or to fake ores for every Overworld and Nether world
+- **Anti-Xray:** turn Paper's anti-xray off, to hidden ores, fake ores or layered fake ores for every Overworld and Nether world
 - **Sentinel-Database:** left-click to turn the link on or off, right-click to check it's connected
 - **Replays:** watch the saved replays
 - **Reload config:** load changes made to `config.yml`

@@ -17,9 +17,9 @@ final class AntiXray {
 
     static final String PATH = "anticheat.anti-xray.";
 
-    /** Off, ores look like stone, or hidden areas are filled with fake ores. */
+    /** Off, ores look like stone, hidden areas filled with fake ores, or fake ores in layers. */
     enum Mode {
-        OFF("Off"), HIDE("Hide ores"), FAKE("Fake ores");
+        OFF("Off"), HIDE("Hide ores"), FAKE("Fake ores"), LAYERED("Layered fake ores");
 
         final String label;
 
@@ -29,7 +29,8 @@ final class AntiXray {
 
         static Mode of(boolean enabled, int engine) {
             if (!enabled) return OFF;
-            return engine >= 2 ? FAKE : HIDE;
+            if (engine >= 3) return LAYERED;
+            return engine == 2 ? FAKE : HIDE;
         }
     }
 
@@ -122,8 +123,9 @@ final class AntiXray {
     static void write(YamlConfiguration yaml, Mode mode, boolean nether) {
         yaml.set(PATH + "enabled", mode != Mode.OFF);
         if (mode == Mode.OFF) return;
-        boolean fake = mode == Mode.FAKE;
-        yaml.set(PATH + "engine-mode", fake ? 2 : 1);
+        // modes 2 and 3 both use the fake ore lists, 3 places them in layers
+        boolean fake = mode == Mode.FAKE || mode == Mode.LAYERED;
+        yaml.set(PATH + "engine-mode", mode == Mode.LAYERED ? 3 : fake ? 2 : 1);
         yaml.set(PATH + "max-block-height", nether ? 128 : 64);
         yaml.set(PATH + "update-radius", 2);
         yaml.set(PATH + "lava-obscures", false);

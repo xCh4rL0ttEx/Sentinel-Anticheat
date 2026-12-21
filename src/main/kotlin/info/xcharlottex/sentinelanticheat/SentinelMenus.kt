@@ -381,13 +381,16 @@ internal class AntiXrayMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(pl
                 "${w.name} (${AntiXray.describe(w.environment)}): ${w.now.label}$change"
             }.toTypedArray(),
             colour = BLUE))
-        set(11, item(Material.BARRIER, "Off", "Players get every block as it is.", "",
+        set(10, item(Material.BARRIER, "Off", "Players get every block as it is.", "",
             if (next == AntiXray.Mode.OFF) "Selected" else "Click to choose", glow = next == AntiXray.Mode.OFF))
-        set(13, item(Material.STONE, "Hide ores", "Ores out of sight look like stone.", "Lightest on the server.", "",
+        set(12, item(Material.STONE, "Hide ores", "Ores out of sight look like stone.", "Lightest on the server.", "",
             if (next == AntiXray.Mode.HIDE) "Selected" else "Click to choose", glow = next == AntiXray.Mode.HIDE))
-        set(15, item(Material.DIAMOND_ORE, "Fake ores", "Fills hidden areas with fake ores,", "so x-ray shows a mess.",
-            "Strongest, a little more work for the server.", "",
+        set(14, item(Material.DIAMOND_ORE, "Fake ores", "Fills hidden areas with random", "fake ores, so x-ray shows a mess.",
+            "A little more work for the server.", "",
             if (next == AntiXray.Mode.FAKE) "Selected" else "Click to choose", glow = next == AntiXray.Mode.FAKE))
+        set(16, item(Material.DEEPSLATE_DIAMOND_ORE, "Layered fake ores", "Fills hidden areas with whole layers",
+            "of fake ores, so x-ray shows sheets", "of diamonds, gold and redstone.", "Lighter than Fake ores.", "",
+            if (next == AntiXray.Mode.LAYERED) "Selected" else "Click to choose", glow = next == AntiXray.Mode.LAYERED))
         if (antiXray.restartNeeded()) {
             set(22, item(Material.CLOCK, "Restart needed", "Paper only loads anti-xray on start.", "Restart the server to apply the change.", colour = NamedTextColor.GOLD))
         }
@@ -397,9 +400,10 @@ internal class AntiXrayMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(pl
     override fun click(slot: Int, type: ClickType) {
         val mode = when (slot) {
             31 -> return MainMenu(plugin, viewer).open()
-            11 -> AntiXray.Mode.OFF
-            13 -> AntiXray.Mode.HIDE
-            15 -> AntiXray.Mode.FAKE
+            10 -> AntiXray.Mode.OFF
+            12 -> AntiXray.Mode.HIDE
+            14 -> AntiXray.Mode.FAKE
+            16 -> AntiXray.Mode.LAYERED
             else -> return
         }
         if (!can("sentinel.reload")) return
