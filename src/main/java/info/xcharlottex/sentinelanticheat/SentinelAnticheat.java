@@ -13,7 +13,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.ban.ProfileBanList;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.profile.PlayerProfile;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -154,7 +153,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     @EventHandler
     public void onJoinAttempt(AsyncPlayerPreLoginEvent event) {
         ProfileBanList bans = Bukkit.getBanList(BanListType.PROFILE);
-        BanEntry<PlayerProfile> entry = bans.getBanEntry(event.getPlayerProfile());
+        BanEntry<?> entry = bans.getBanEntry(event.getPlayerProfile());
         if (entry == null || !Punishments.SOURCE.equals(entry.getSource())) return;
         if (entry.getExpiration() != null && entry.getExpiration().before(new java.util.Date())) return;
         event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, punishments.joinScreen(entry));
