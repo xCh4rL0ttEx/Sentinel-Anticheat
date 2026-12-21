@@ -16,6 +16,22 @@ enum Check {
     NO_SLOW("No slow", "no-slow"),
     FAST_PLACE("Fast place", "fast-place"),
     AUTO_CLICKER("Auto clicker", "auto-clicker"),
+    TIMER("Timer", "timer"),
+    SPIDER("Spider", "spider"),
+    HIGH_JUMP("High jump", "high-jump"),
+    GLIDE("Glide", "glide"),
+    PHASE("Phase", "phase"),
+    VELOCITY("Velocity", "velocity"),
+    ELYTRA_FLY("Elytra fly", "elytra-fly"),
+    FAST_LADDER("Fast ladder", "fast-ladder"),
+    FAST_BOW("Fast bow", "fast-bow"),
+    FAST_EAT("Fast eat", "fast-eat"),
+    AUTO_TOTEM("Auto totem", "auto-totem"),
+    SCAFFOLD("Scaffold", "scaffold"),
+    NUKER("Nuker", "nuker"),
+    GHOST_HAND("Ghost hand", "ghost-hand"),
+    XRAY("X-ray", "xray"),
+    IMPOSSIBLE_LOOK("Impossible look", "impossible-look"),
     INVALID_MOVEMENT("Invalid movement", "invalid-movement");
 
     final String label;

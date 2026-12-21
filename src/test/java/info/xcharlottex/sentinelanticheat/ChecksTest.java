@@ -61,8 +61,9 @@ class ChecksTest {
     void defaultConfigLoads() throws Exception {
         try (var file = new InputStreamReader(getClass().getResourceAsStream("/config.yml"), StandardCharsets.UTF_8)) {
             Settings settings = Settings.from(YamlConfiguration.loadConfiguration(file));
-            assertEquals(List.of("Reach", "Fast break", "Chat spam", "Fly", "Speed", "Killaura", "Criticals",
-                    "Boat fly", "No fall", "Jesus", "Step", "No slow", "Fast place", "Auto clicker", "Invalid movement"), settings.running());
+            assertEquals(Check.values().length, settings.running().size());
+            assertEquals(31, Check.values().length);
+            assertEquals(22, settings.num("timer.max-rate", 0));
             assertEquals(0.2, settings.critMinHeight());
             assertEquals(30, settings.boatAirTicks());
             assertEquals(20, settings.maxCps());

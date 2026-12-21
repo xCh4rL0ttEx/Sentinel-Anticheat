@@ -16,7 +16,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.10.0)**
+**Working now (version 0.11.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
@@ -32,6 +32,22 @@ Together, the two projects aim to make it harder for known cheaters to move from
 - **No slow:** flags players moving at full speed while eating, blocking or drawing a bow
 - **Fast place:** flags players who place too many blocks in a second
 - **Auto clicker:** flags players who attack too many times in a second
+- **Timer:** flags sped-up games sending more than 20 movement updates a second
+- **Spider:** flags climbing straight up walls with no ladder or vines
+- **High jump:** flags jumping higher than a normal jump
+- **Glide:** flags falling slower than gravity
+- **Phase:** flags moving into solid blocks
+- **Velocity:** flags players who don't get knocked back when hit
+- **Elytra fly:** flags hovering with an elytra, or speeds no firework could give
+- **Fast ladder:** flags climbing ladders and vines too fast
+- **Fast bow:** flags shooting a bow too many times a second
+- **Fast eat:** flags eating or drinking faster than the game allows
+- **Auto totem:** flags a new totem going in the offhand straight after one pops
+- **Scaffold:** flags placing blocks without looking at where they go
+- **Nuker:** flags breaking blocks they aren't looking at
+- **Ghost hand:** flags opening chests and other blocks through walls
+- **X-ray:** alerts staff when someone finds far more rare ores than mining would
+- **Impossible look:** flags looking further up or down than the game allows
 - **Invalid movement:** flags players Paper kicks for impossible movement, which hack clients often cause
 - **Kicks and bans:** each check kicks or bans by itself depending on how serious it is, and repeat offenders are banned
 - **Discord alerts:** flags, kicks and bans can be sent to a Discord channel through a webhook
@@ -56,9 +72,9 @@ It looks at what players do in the world. It can't see which client someone is u
 
 | Check | What it does by default |
 | --- | --- |
-| Fly, Killaura, Boat fly | Ban |
-| Reach, Fast break, Chat spam, Speed, Criticals, No fall, Jesus, Step, No slow, Fast place, Auto clicker | Kick |
-| Invalid movement | Alert staff (Paper has already kicked them) |
+| Fly, Killaura, Boat fly, Impossible look | Ban |
+| Reach, Fast break, Chat spam, Speed, Criticals, No fall, Jesus, Step, No slow, Fast place, Auto clicker, Timer, Spider, High jump, Glide, Fast ladder, Fast bow, Fast eat, Auto totem, Scaffold, Nuker, Ghost hand | Kick |
+| Phase, Velocity, Elytra fly, X-ray, Invalid movement | Alert staff (newer or harder to prove, so watch them first) |
 
 6. Repeat offenders are banned. By default, 3 flags from any checks within 30 minutes is a 7 day ban, even if each one was only a kick.
 

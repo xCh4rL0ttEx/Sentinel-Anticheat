@@ -56,6 +56,12 @@ final class Surroundings {
                 box.getMinZ() - 0.1, box.getMaxZ() + 0.1, block -> !block.isPassable() || block.isLiquid() || matches(block, TRICKY));
     }
 
+    /** A solid block right next to the box, like a wall someone is climbing. */
+    static boolean besideWall(World world, BoundingBox box) {
+        return any(world, box.getMinX() - 0.1, box.getMaxX() + 0.1, box.getMinY() + 0.1, box.getMaxY() - 0.1,
+                box.getMinZ() - 0.1, box.getMaxZ() + 0.1, block -> !block.isPassable());
+    }
+
     static boolean nearTrickyBlocks(Player player) {
         BoundingBox box = player.getBoundingBox();
         return any(player.getWorld(), box.getMinX() - 0.4, box.getMaxX() + 0.4, box.getMinY() - 1, box.getMaxY() + 0.5,

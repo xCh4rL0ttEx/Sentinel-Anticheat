@@ -252,7 +252,7 @@ internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val
 }
 
 /** Every check. Left-click turns it on or off, right-click changes what it does. */
-internal class ChecksMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin, viewer, 3, "Checks") {
+internal class ChecksMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin, viewer, 6, "Checks") {
 
     private val checks = Check.entries
 
@@ -269,11 +269,11 @@ internal class ChecksMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plug
                 "Right-click to change what it does",
                 colour = if (rule.enabled()) NamedTextColor.GREEN else NamedTextColor.GRAY))
         }
-        set(22, item(Material.ARROW, "Back", "Click to go back"))
+        set(49, item(Material.ARROW, "Back", "Click to go back"))
     }
 
     override fun click(slot: Int, type: ClickType) {
-        if (slot == 22) return MainMenu(plugin, viewer).open()
+        if (slot == 49) return MainMenu(plugin, viewer).open()
         val check = checks.getOrNull(slot) ?: return
         if (!can("sentinel.checks")) return
         val rule = plugin.settings().rules().getValue(check)

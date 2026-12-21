@@ -144,6 +144,135 @@ auto-clicker:
   strikes: 3
   strike-window: 30
 
+# Game speed hacks: more movement updates than the normal 20 a second.
+# max-rate is the most updates a second, averaged over 5 seconds.
+timer:
+  enabled: true
+  action: kick
+  max-rate: 22
+  strikes: 3
+  strike-window: 30
+
+# Climbing straight up walls with no ladder or vines.
+spider:
+  enabled: true
+  action: kick
+  strikes: 2
+  strike-window: 30
+
+# Jumping higher than a normal jump. Jump boost is allowed for.
+high-jump:
+  enabled: true
+  action: kick
+  strikes: 2
+  strike-window: 30
+
+# Falling slower than gravity, without slow falling or an elytra.
+glide:
+  enabled: true
+  action: kick
+  strikes: 3
+  strike-window: 30
+
+# Moving into solid blocks (noclip).
+phase:
+  enabled: true
+  action: alert
+  strikes: 3
+  strike-window: 30
+
+# Not getting knocked back when hit (anti knockback).
+velocity:
+  enabled: true
+  action: alert
+  strikes: 4
+  strike-window: 60
+
+# Elytra hacks: hovering in place, or speeds no firework could give.
+# max-speed is in blocks a tick, 3.5 is 70 blocks a second.
+elytra-fly:
+  enabled: true
+  action: alert
+  max-speed: 3.5
+  strikes: 3
+  strike-window: 30
+
+# Climbing ladders and vines too fast.
+fast-ladder:
+  enabled: true
+  action: kick
+  strikes: 2
+  strike-window: 30
+
+# Shooting a bow too many times a second. Crossbows don't count.
+fast-bow:
+  enabled: true
+  action: kick
+  max-per-second: 3
+  strikes: 2
+  strike-window: 30
+
+# Eating or drinking faster than the game allows. Dried kelp is allowed for.
+fast-eat:
+  enabled: true
+  action: kick
+  min-seconds: 1.2
+  strikes: 2
+  strike-window: 30
+
+# A new totem put in the offhand straight after one pops.
+# min-millis is the fastest a person could do it.
+auto-totem:
+  enabled: true
+  action: kick
+  min-millis: 150
+  strikes: 2
+  strike-window: 60
+
+# Placing blocks without looking at where they go.
+# max-angle is how far from the crosshair, in degrees.
+scaffold:
+  enabled: true
+  action: kick
+  max-angle: 60
+  strikes: 3
+  strike-window: 30
+
+# Breaking blocks they aren't looking at.
+# max-angle is how far from the crosshair, in degrees.
+nuker:
+  enabled: true
+  action: kick
+  max-angle: 50
+  strikes: 3
+  strike-window: 30
+
+# Opening chests and other blocks through walls.
+ghost-hand:
+  enabled: true
+  action: kick
+  strikes: 2
+  strike-window: 30
+
+# Finding far more diamonds, emeralds and ancient debris than mining would.
+# Flags someone who finds min-veins veins while mining fewer than
+# max-stone-per-vein stone for each one, within window-minutes. Alert only by default.
+xray:
+  enabled: true
+  action: alert
+  min-veins: 4
+  max-stone-per-vein: 60
+  window-minutes: 30
+  strikes: 1
+  strike-window: 600
+
+# Looking further up or down than the game allows. Only a hacked client can.
+impossible-look:
+  enabled: true
+  action: ban
+  strikes: 1
+  strike-window: 30
+
 # Paper kicks players whose client sends impossible movement, which hack clients
 # often do (like teleport reach). This counts each of those kicks as a flag.
 invalid-movement:

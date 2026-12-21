@@ -34,7 +34,8 @@ record Settings(
         int maxPlacePerSecond,
         int maxCps,
         Punishments.Rules punishments,
-        Discord.Options discord) {
+        Discord.Options discord,
+        FileConfiguration config) {
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
 
@@ -94,7 +95,13 @@ record Settings(
                         config.getBoolean("discord.bans", true),
                         config.getString("discord.username", "Sentinel-AC"),
                         config.getString("discord.avatar-url", ""),
-                        config.getBoolean("discord.player-heads", true)));
+                        config.getBoolean("discord.player-heads", true)),
+                config);
+    }
+
+    /** A number from config.yml, for checks with their own settings. */
+    double num(String path, double fallback) {
+        return config.getDouble(path, fallback);
     }
 
     boolean on(Check check) {
