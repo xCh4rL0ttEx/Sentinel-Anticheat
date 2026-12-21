@@ -16,14 +16,14 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.9.0)**
+**Working now (version 0.10.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
 - **Chat spam:** flags flooding and repeated messages
 - **Fly:** flags players who float in the air without falling
 - **Speed:** flags players who move much faster than they should
-- **Killaura:** flags players who hit lots of targets at once, or hit things they aren't looking at
+- **Killaura:** flags players who hit several targets at once, hit things they aren't looking at, hit through walls, or snap their view onto targets right before hitting
 - **Criticals:** flags players who land critical hits without really jumping or falling
 - **Boat fly:** flags boats that stay up in the air instead of falling
 - **No fall:** flags players who say they're on the ground while falling, to skip fall damage
@@ -102,7 +102,7 @@ Staff type `/sentinel` to open a menu:
 
 - **Players:** everyone online, most flagged first. Click someone to see their flags, teleport to them, kick, ban (click twice to confirm) or clear their flags
 - **Checks:** left-click a check to turn it on or off, right-click to change what it does (alert, kick or ban)
-- **Punishments:** turn automatic kicks and bans on or off
+- **Punishments:** left-click to turn automatic kicks and bans on or off, right-click to choose whether staff can be punished too (handy for testing)
 - **Reload config:** load changes made to `config.yml`
 - **Discord alerts:** turn them on or off, or right-click to send a test message
 
@@ -137,7 +137,7 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | Setting | What it does |
 | --- | --- |
 | `enabled` | Turns a check on or off |
-| `max-distance`, `max-per-second`, `max-messages`, `max-air-seconds`, `max-times-normal`, `max-targets`, `max-angle`, `min-height`, `max-cps` | How strict each check is |
+| `max-distance`, `max-per-second`, `max-messages`, `max-air-seconds`, `max-times-normal`, `max-targets`, `max-angle`, `max-snap`, `through-walls`, `min-height`, `max-cps` | How strict each check is |
 | `strikes` and `strike-window` | How many strikes make a flag, and over how many seconds |
 | `tag` and `highlight` | The name and colors used in chat messages |
 | `alert-cooldown` | Seconds between alerts for the same player |

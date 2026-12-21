@@ -86,7 +86,9 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
             "Automatic kicks and bans: ${if (rules.enabled()) "on" else "off"}",
             "Ban after ${rules.banAt()} flags in ${Punishments.describe(java.time.Duration.ofMillis(rules.windowMillis()))}",
             "Ban length: ${Punishments.describe(rules.banLength())}",
-            "", "Click to turn ${if (rules.enabled()) "off" else "on"}", glow = rules.enabled()))
+            "Punish staff too: ${if (rules.punishStaff()) "yes" else "no"}",
+            "", "Left-click to turn ${if (rules.enabled()) "off" else "on"}",
+            "Right-click to ${if (rules.punishStaff()) "stop punishing" else "also punish"} staff", glow = rules.enabled()))
         set(22, item(Material.REPEATER, "Reload config", "Load changes made to config.yml.", "", "Click to reload"))
         val discord = settings.discord()
         val hasUrl = Discord.validUrl(discord.webhookUrl())
@@ -101,6 +103,13 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
             11 -> PlayersMenu(plugin, viewer, 0).open()
             13 -> ChecksMenu(plugin, viewer).open()
             15 -> if (can("sentinel.checks")) {
+                if (type.isRightClick) {
+                    val staff = !plugin.settings().punishments().punishStaff()
+                    plugin.setOption("punishments.punish-staff", staff)
+                    say(if (staff) "Staff can now be kicked and banned too. Handy for testing." else "Staff won't be kicked or banned.")
+                    redraw()
+                    return
+                }
                 val on = !plugin.settings().punishments().enabled()
                 plugin.setOption("punishments.enabled", on)
                 say("Automatic punishments are now ${if (on) "on" else "off"}.")

@@ -65,13 +65,19 @@ speed:
   strikes: 3
   strike-window: 30
 
-# Hitting lots of different targets at once, or hitting things they aren't looking at.
-# max-angle is in degrees, 90 means anything beside or behind them.
+# Killaura: hitting several targets at once, things they aren't looking at,
+# things behind walls, or snapping onto targets right before hitting them.
 killaura:
   enabled: true
   action: ban
-  max-targets: 4
+  # Most different targets hit in one second (multi and switch aura)
+  max-targets: 2
+  # Hitting something this many degrees away from where they're looking
   max-angle: 90
+  # Hitting things with no clear line to them, through blocks
+  through-walls: true
+  # Turning this many degrees in an instant right before a hit (aura with rotations snaps onto targets)
+  max-snap: 100
   strikes: 3
   strike-window: 30
 

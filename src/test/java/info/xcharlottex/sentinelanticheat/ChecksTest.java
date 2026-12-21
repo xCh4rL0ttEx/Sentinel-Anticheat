@@ -72,7 +72,8 @@ class ChecksTest {
             assertEquals(java.time.Duration.ofDays(7), settings.punishments().banLength());
             assertEquals(20, settings.maxAirTicks());
             assertEquals(4, settings.speedMultiplier());
-            assertEquals(4, settings.maxTargets());
+            assertEquals(2, settings.maxTargets());
+            assertEquals(100, settings.maxSnap());
             assertEquals(90, settings.maxAngle());
             assertEquals(4.5, settings.maxDistance());
             assertEquals(30, settings.maxPerSecond());
