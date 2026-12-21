@@ -118,6 +118,8 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 - Tree chopping and vein mining plugins can set off the fast break check. Raise `max-per-second` or turn it off if you use one.
 - Plugins that let players hit from further away can set off the reach check.
 - Plugins that give flight or change walking speed are allowed for. Plugins that launch players, like jump pads, may set off fly or speed.
+- Very fast bridging can reach the fast place limit. Raise `fast-place.max-per-second` if it flags real players.
+- Boats on ice, in bubble columns and on slime are allowed for by boat fly.
 - New settings are added to your `config.yml` automatically when you update.
 - Bans use the server's normal ban list, so `/pardon PlayerName` lifts one early.
 - Test hack clients in plain modes. Teleport or packet reach often makes Paper kick you straight away, which now counts as an Invalid movement flag.
