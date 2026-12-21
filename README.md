@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.18.0)**
+**Working now (version 0.19.0)**
 
 **31 checks**
 
@@ -85,12 +85,17 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 **Punishments**
 
+- **Setbacks:** movement cheats are pulled back to where the player last stood normally, so the cheat stops working straight away
 - **Kicks and bans by severity:** each check alerts, kicks or bans depending on how sure it can be, and repeat offenders are banned
 - **Coloured kick and ban screens:** players see why they were removed and when their ban ends, and the same screen shows if they try to rejoin
 
 **Staff tools**
 
 - **Staff menu:** `/sentinel` opens a menu to manage players, checks and punishments, no commands needed
+- **Replays:** the 30 seconds before every flag are saved, and staff can watch them in the world with ghost figures
+- **Freeze and spectate:** lock a suspect in place, or watch them invisibly, from their page in the menu
+- **Verbose mode:** see every single detection for one player live in chat, handy for testing
+- **Update checker:** staff are told when a newer version is on GitHub
 - **Staff alerts:** staff get a chat message whenever a player is flagged, kicked or banned
 - **Discord alerts:** flags, kicks, bans and known cheaters joining can be posted in a Discord channel
 - **Saved flags:** each player's flags are kept after they leave
@@ -178,6 +183,12 @@ Geyser translates Bedrock movement into Java movement, which isn't perfect, so s
 Set `bedrock.mode` to `off` to not check Bedrock players at all, or `full` to check them like Java players.
 
 Bedrock players banned by Sentinel-AC are sent to Sentinel-Database as **Bedrock reports**, using their Xbox gamertag and XUID, so they line up with reports from Bedrock realms. When they join, they're looked up the same way, including the Flagged Players list. The staff menu shows each player's edition, device and controls, like "Bedrock, Android, Touch".
+
+### Setbacks
+
+When a movement check catches someone (Fly, Speed, Step, Phase, Spider, High jump, Glide, Jesus, Elytra fly, Fast ladder, Timer or No slow), Sentinel-AC pulls them back to where they were standing normally about a second earlier. The cheat stops working the moment it starts, and an innocent player caught by a false flag just gets nudged back. Flags, kicks and bans still happen as normal on top of this.
+
+Turn it off with `setbacks.enabled: false`.
 
 ### Kick and ban screens
 
@@ -282,15 +293,42 @@ If you use a permissions plugin, `sentinel.staff` and `sentinel.bypass` do the s
 
 Staff type `/sentinel` to open a menu:
 
-- **Players:** everyone online, most flagged first. Click someone to see their flags, teleport to them, kick, ban (click twice to confirm) or clear their flags
+- **Players:** everyone online, most flagged first. Click someone to see their flags, spectate, teleport to them, freeze them, turn on verbose mode, see their replays, kick, ban (click twice to confirm) or clear their flags
 - **Checks:** left-click a check to turn it on or off, right-click to change what it does (alert, kick or ban)
 - **Punishments:** left-click to turn automatic kicks and bans on or off, right-click to choose whether staff can be punished too (handy for testing)
 - **Anti-Xray:** turn Paper's anti-xray on, off, or to fake ores for every Overworld and Nether world
 - **Sentinel-Database:** left-click to turn the link on or off, right-click to check it's connected
+- **Replays:** watch the saved replays
 - **Reload config:** load changes made to `config.yml`
 - **Discord alerts:** turn them on or off, or right-click to send a test message
 
 Every change made in the menu is saved to `config.yml`.
+
+### Replays
+
+Sentinel-AC keeps the last 30 seconds of every player's movement, hits, block breaks and placements. Whenever someone is flagged, that's saved as a replay (one every 20 seconds per player at most).
+
+Open `/sentinel` and click **Replays**, or open a player and click **Replays** to see just theirs. Click one to watch it:
+
+- You're put in spectator mode at the spot it happened, and the player and anyone nearby show up as figures only you can see. The reported player is in red.
+- Their path over the last two seconds is drawn behind them, hits show as sparks with a line from them to what they hit, and every detection and flag appears in chat at the moment it happened.
+- Clickable buttons in chat let you play or pause, restart, slow down, speed up or stop. When you stop (or run `/sentinel back`), you go back to where you were.
+
+Replays are kept for 7 days, up to 200 of them. Shift + right-click one in the menu to delete it.
+
+When Sentinel-AC bans someone, a map of their last 30 seconds is also sent to Sentinel-Database with the report, so staff there can see the path, height and speed for themselves:
+
+<img src="images/replay-map.png" alt="A replay map: the path from above, height over time and speed over time, with flags marked" width="100%">
+
+This example uses made-up data.
+
+### Freeze, spectate and verbose
+
+Open a player in `/sentinel` to find these:
+
+- **Spectate:** puts you in spectator mode next to them. Run `/sentinel back` (or click **Stop** in chat) to go back to where you were, in the game mode you were in. If the server restarts while you're spectating, you're put back when you rejoin.
+- **Freeze:** they can't move, hit, build, use items or open chests, and nothing can hurt them. They see a message telling them not to log out, and staff (and Discord) are told if they do.
+- **Verbose:** every detection for them appears in your chat as it happens, not just flags, with their ping. Great for testing a hack or tuning a check.
 
 ### Discord alerts
 
@@ -313,6 +351,11 @@ The menu does everything, but these still work, including from the console.
 | `/sentinel kick <player> [reason]` | Kicks a player and tells staff | Operators, or `sentinel.kick` |
 | `/sentinel check <check> <on or off>` | Turns a check on or off | Operators, or `sentinel.checks` |
 | `/sentinel reload` | Reloads the config | Operators, or `sentinel.reload` |
+| `/sentinel freeze <player>` | Freezes or unfreezes a player | Operators, or `sentinel.freeze` |
+| `/sentinel spectate <player>` | Watches a player in spectator mode | Staff |
+| `/sentinel back` | Stops spectating or watching a replay | Staff |
+| `/sentinel verbose <player or off>` | Shows every detection for a player | Staff |
+| `/sentinel replays [player]` | Opens the saved replays | Staff |
 
 Banning from the menu needs operator or `sentinel.ban`.
 
@@ -335,6 +378,9 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `punishments.kick-message` and `punishments.ban-message` | The last line of the kick and ban screens. Supports colours like `<gray>` or `<#577BFF>`, and `{check}` becomes the check's name |
 | `discord.enabled` and `discord.webhook-url` | Sends alerts to a Discord channel |
 | `discord.flags`, `discord.kicks`, `discord.bans` | Which alerts get sent to Discord. Known cheater alerts follow `discord.flags` |
+| `setbacks.enabled` | Pulls movement cheats back to where they last stood normally |
+| `replays.enabled`, `replays.keep-days` and `replays.max-files` | Saves replays, and how long and how many to keep |
+| `update-checker` | Tells staff when a newer version is out |
 | `bedrock.mode` | How Bedrock players are checked: `loose`, `off` or `full` |
 | `bedrock.extra-reach` and `bedrock.speed-leeway` | Extra reach in blocks, and how much faster Bedrock players can move, in loose mode |
 | `database.enabled` | Links the server to Sentinel-Database (on by default) |

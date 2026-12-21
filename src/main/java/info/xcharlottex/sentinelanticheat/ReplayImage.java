@@ -60,8 +60,8 @@ final class ReplayImage {
 
             g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 15));
             g.setColor(MUTED);
-            g.drawString("Blue: the reported player.  Grey: other players nearby.  Red X: hits.  Red lines: flags.  Seen from above, north is up.",
-                    32, HEIGHT - 18);
+            g.drawString("Blue: reported player.  Grey: others nearby.  Green dot: start, white dot: end.  Red X: hits.  "
+                    + "Red: flags, orange: detections.  North is up.", 32, HEIGHT - 18);
             g.dispose();
 
             ByteArrayOutputStream out = new ByteArrayOutputStream();
