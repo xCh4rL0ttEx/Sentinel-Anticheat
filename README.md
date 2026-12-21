@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.17.0)**
+**Working now (version 0.18.0)**
 
 **31 checks**
 
@@ -70,6 +70,12 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 - **Waits for knockback to arrive:** movement checks wait until the player's game has received knockback or a teleport, instead of guessing
 - **Reach rewind:** reach is measured against where the target was on the attacker's screen, not where the server has it now
 - **Lag spikes:** when a connection freezes, checks pause until it recovers, so the catch-up isn't mistaken for cheating
+
+**Anti-Xray**
+
+- **Hides ores:** turns on Paper's built-in anti-xray in one click, so x-ray clients can't see ores through stone
+- **Two strengths:** ores look like stone, or hidden areas are filled with fake ores
+- **Works with the X-ray check:** anyone who still mines suspiciously well is flagged
 
 **Bedrock players (Geyser)**
 
@@ -136,6 +142,27 @@ Lag compensation is on, using ping packets.
 ```
 
 If the server won't allow ping packets, it says `using ping estimates` instead, and works from Minecraft's own ping number.
+
+### Anti-Xray
+
+X-ray clients work because the server sends every block in a chunk, including ores buried deep in stone. Paper has a built-in anti-xray that hides those ores before the chunk is sent, but it's **off by default**. Sentinel-AC sets it up for you.
+
+Open `/sentinel` and click **Anti-Xray**, then choose:
+
+| Option | What x-ray users see | Server load |
+| --- | --- | --- |
+| **Off** | Every ore | None |
+| **Hide ores** | Ores out of sight look like stone | Lightest |
+| **Fake ores** | Hidden areas are full of fake ores, so they can't tell what's real | A little more |
+
+It's set for every Overworld and Nether world, with the right ores for each (diamonds, iron, gold and the rest in the Overworld, ancient debris, gold and quartz in the Nether). The End is left alone, since it has no ores. Ores still appear as normal the moment a player actually uncovers them.
+
+> [!NOTE]
+> Paper only loads anti-xray settings when the server starts, so **restart the server** after changing it. The menu shows what's running now and what will run after the restart.
+
+If anti-xray is off when the server starts, the console warns you. The settings are saved in each world's `paper-world.yml`, so you can also fine-tune them there.
+
+The X-ray check keeps running alongside it. Anti-xray stops x-ray users finding anything, and the check catches anyone who still finds far more rare ores than mining would.
 
 ### Bedrock players
 
@@ -258,6 +285,7 @@ Staff type `/sentinel` to open a menu:
 - **Players:** everyone online, most flagged first. Click someone to see their flags, teleport to them, kick, ban (click twice to confirm) or clear their flags
 - **Checks:** left-click a check to turn it on or off, right-click to change what it does (alert, kick or ban)
 - **Punishments:** left-click to turn automatic kicks and bans on or off, right-click to choose whether staff can be punished too (handy for testing)
+- **Anti-Xray:** turn Paper's anti-xray on, off, or to fake ores for every Overworld and Nether world
 - **Sentinel-Database:** left-click to turn the link on or off, right-click to check it's connected
 - **Reload config:** load changes made to `config.yml`
 - **Discord alerts:** turn them on or off, or right-click to send a test message
