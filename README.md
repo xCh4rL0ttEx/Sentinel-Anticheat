@@ -65,7 +65,7 @@ Players don't need to install anything. The server needs an internet connection 
 
 ### Installation
 
-1. Download the `.jar` from [Releases](https://github.com/xCh4rL0ttEx/xCh4rL0ttEx-Sentinel-Anticheat/releases), or the newest build from the [Actions tab](https://github.com/xCh4rL0ttEx/xCh4rL0ttEx-Sentinel-Anticheat/actions).
+1. Download the `.jar` from [Releases](https://github.com/xCh4rL0ttEx/Sentinel-Anticheat/releases), or the newest build from the [Actions tab](https://github.com/xCh4rL0ttEx/Sentinel-Anticheat/actions).
 2. Put it in your server's `plugins` folder.
 3. Restart the server.
 4. Join. Operators will see "Sentinel-Anticheat is running" in chat the first time they join.

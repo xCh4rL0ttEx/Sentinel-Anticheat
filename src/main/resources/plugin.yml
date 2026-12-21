@@ -4,7 +4,7 @@ version: "${version}"
 main: info.xcharlottex.sentinelanticheat.SentinelAnticheat
 api-version: "26.3"
 author: xCh4rL0ttEx
-website: https://github.com/xCh4rL0ttEx/xCh4rL0ttEx-Sentinel-Anticheat
+website: https://github.com/xCh4rL0ttEx/Sentinel-Anticheat
 description: Anti-cheat for Minecraft Java. Alerts staff to suspicious players.
 libraries:
   - org.jetbrains.kotlin:kotlin-stdlib:${kotlin}
