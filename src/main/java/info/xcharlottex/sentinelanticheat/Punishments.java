@@ -126,9 +126,10 @@ final class Punishments {
                 // grab the proof before the kick, the player is gone after it
                 Player target = Bukkit.getPlayer(id);
                 Evidence.Snapshot proof = target == null ? null : plugin.evidence().take(target);
+                Replays.Replay film = target == null ? null : plugin.replays().snapshot(target, check.label, reason);
                 ban(id, name, reason, "Sentinel-AC (" + why + ")");
                 String length = rules.banLength() == null ? "forever" : describe(rules.banLength());
-                plugin.database().reportBan(id, name, check, count, length, proof);
+                plugin.database().reportBan(id, name, check, count, length, proof, film);
                 plugin.evidence().forget(id);
             }
         });

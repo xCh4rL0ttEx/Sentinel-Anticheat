@@ -32,6 +32,10 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     private Lag lag;
     private Bedrock bedrock;
     private AntiXray antiXray;
+    private Setbacks setbacks;
+    private StaffTools staffTools;
+    private Replays replays;
+    private ReplayViewer replayViewer;
 
     @Override
     public void onEnable() {
@@ -44,6 +48,17 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         bedrock = new Bedrock(this);
         getServer().getPluginManager().registerEvents(bedrock, this);
         bedrock.start();
+        setbacks = new Setbacks(this);
+        staffTools = new StaffTools(this);
+        replays = new Replays(this);
+        replayViewer = new ReplayViewer(this);
+        UpdateChecker updates = new UpdateChecker(this);
+        for (Listener listener : List.of(staffTools, replays, replayViewer, updates)) {
+            getServer().getPluginManager().registerEvents(listener, this);
+        }
+        staffTools.start();
+        replays.start();
+        updates.start();
         antiXray = new AntiXray(this);
         antiXray.start();
         lag = new Lag(this);
@@ -65,6 +80,8 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(vehicles, this);
         vehicles.start();
         movement.start();
+        // after the checks, so a move that gets caught isn't saved as a safe spot
+        getServer().getPluginManager().registerEvents(setbacks, this);
         getCommand("sentinel").setExecutor(new SentinelCommand(this));
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         getLogger().info(status());
@@ -107,6 +124,22 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         return antiXray;
     }
 
+    Setbacks setbacks() {
+        return setbacks;
+    }
+
+    StaffTools staffTools() {
+        return staffTools;
+    }
+
+    Replays replays() {
+        return replays;
+    }
+
+    ReplayViewer replayViewer() {
+        return replayViewer;
+    }
+
     /** Drops a player's detection log if they stay away for 10 minutes. */
     @EventHandler
     public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
@@ -120,6 +153,8 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     public void onDisable() {
         if (discord != null) discord.shutdown();
         if (lag != null) lag.stop();
+        if (replayViewer != null) replayViewer.stopAll();
+        if (staffTools != null) staffTools.stop();
     }
 
     /** Changes one setting in config.yml and reloads. */

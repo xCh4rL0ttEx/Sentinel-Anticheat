@@ -37,7 +37,15 @@ record Settings(
         Discord.Options discord,
         Database.Options database,
         Bedrock.Options bedrock,
+        boolean setbacks,
+        boolean updateChecker,
+        ReplayOptions replays,
         FileConfiguration config) {
+
+    /** The replays settings from config.yml. */
+    record ReplayOptions(boolean enabled, int keepDays, int maxFiles) {
+    }
+
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
 
@@ -112,6 +120,12 @@ record Settings(
                         Bedrock.Mode.from(config.getString("bedrock.mode", "loose")),
                         Math.max(0, config.getDouble("bedrock.extra-reach", 0.5)),
                         Math.max(1, config.getDouble("bedrock.speed-leeway", 1.2))),
+                config.getBoolean("setbacks.enabled", true),
+                config.getBoolean("update-checker", true),
+                new ReplayOptions(
+                        config.getBoolean("replays.enabled", true),
+                        Math.max(1, config.getInt("replays.keep-days", 7)),
+                        Math.max(5, config.getInt("replays.max-files", 200))),
                 config);
     }
 

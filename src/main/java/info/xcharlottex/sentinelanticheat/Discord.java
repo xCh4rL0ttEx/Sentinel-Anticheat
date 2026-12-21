@@ -84,6 +84,13 @@ final class Discord {
                         + "," + field("Threat", lookup.threat()) + "," + field("Categories", categories)));
     }
 
+    void frozenLeft(String player, UUID id, String by) {
+        Options options = plugin.settings().discord();
+        if (!options.ready() || !options.flags()) return;
+        send(options, embed(options, player + " logged out while frozen", "Frozen by " + by + ".", ORANGE, player, id,
+                field("Player", player) + "," + field("Frozen by", by)));
+    }
+
     /** Sends a test message. Returns false if there's no webhook set. */
     boolean test(String by) {
         Options options = plugin.settings().discord();

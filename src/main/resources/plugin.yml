@@ -17,6 +17,11 @@ commands:
       /sentinel kick <player> [reason]
       /sentinel check <check> <on|off>
       /sentinel reload
+      /sentinel freeze <player>
+      /sentinel spectate <player>
+      /sentinel back
+      /sentinel verbose <player|off>
+      /sentinel replays [player]
 permissions:
   sentinel.staff:
     description: Get alerts, open the staff menu and use /sentinel flags
@@ -26,6 +31,9 @@ permissions:
     default: false
   sentinel.kick:
     description: Use /sentinel kick
+    default: op
+  sentinel.freeze:
+    description: Freeze players from the staff menu or /sentinel freeze
     default: op
   sentinel.ban:
     description: Ban players from the staff menu

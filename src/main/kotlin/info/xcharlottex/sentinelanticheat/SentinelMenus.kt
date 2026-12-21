@@ -96,15 +96,17 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
             *(if (plugin.antiXray().restartNeeded()) arrayOf("Restart the server to apply changes") else emptyArray()),
             "", "Click to open", glow = xrayOn))
         val database = settings.database()
-        set(20, item(Material.ENDER_EYE, "Sentinel-Database",
+        set(19, item(Material.ENDER_EYE, "Sentinel-Database",
             if (!database.hasKey()) "Not signed up yet, it does this by itself" else "Connected: ${if (database.enabled()) "on" else "off"}",
             "Report bans: ${if (database.reportBans()) "yes" else "no"}",
             "Check players on join: ${if (database.checkOnJoin()) "yes" else "no"}",
             "", "Left-click to turn ${if (database.enabled()) "off" else "on"}", "Right-click to test the key", glow = database.enabled()))
-        set(22, item(Material.REPEATER, "Reload config", "Load changes made to config.yml.", "", "Click to reload"))
+        set(21, item(Material.CLOCK, "Replays", "Watch the 30 seconds before", "each flag, right where it happened.",
+            "Saved: ${plugin.replays().list(null).size}", "", "Click to open"))
+        set(25, item(Material.REPEATER, "Reload config", "Load changes made to config.yml.", "", "Click to reload"))
         val discord = settings.discord()
         val hasUrl = Discord.validUrl(discord.webhookUrl())
-        set(24, if (!hasUrl) item(Material.BELL, "Discord alerts", "No webhook set yet.", "Add discord.webhook-url to", "config.yml, then reload.")
+        set(23, if (!hasUrl) item(Material.BELL, "Discord alerts", "No webhook set yet.", "Add discord.webhook-url to", "config.yml, then reload.")
         else item(Material.BELL, "Discord alerts",
             "Sending to Discord: ${if (discord.enabled()) "on" else "off"}",
             "", "Left-click to turn ${if (discord.enabled()) "off" else "on"}", "Right-click to send a test", glow = discord.enabled()))
@@ -128,7 +130,8 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
                 say("Automatic punishments are now ${if (on) "on" else "off"}.")
                 redraw()
             }
-            24 -> if (can("sentinel.reload")) {
+            21 -> ReplaysMenu(plugin, viewer, null, 0).open()
+            23 -> if (can("sentinel.reload")) {
                 if (!Discord.validUrl(plugin.settings().discord().webhookUrl())) return
                 if (type.isRightClick) {
                     plugin.discord().test(viewer.name)
@@ -140,7 +143,7 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
                     redraw()
                 }
             }
-            20 -> if (can("sentinel.reload")) {
+            19 -> if (can("sentinel.reload")) {
                 if (type.isRightClick) {
                     if (!plugin.settings().database().hasKey()) return say("Not signed up yet. Turn it on and it'll connect by itself.")
                     say("Testing the Sentinel-Database key...")
@@ -154,7 +157,7 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
                     redraw()
                 }
             }
-            22 -> if (can("sentinel.reload")) {
+            25 -> if (can("sentinel.reload")) {
                 plugin.load()
                 say("Config reloaded. ${plugin.status()}")
                 redraw()
@@ -208,7 +211,7 @@ internal class PlayersMenu(plugin: SentinelAnticheat, viewer: Player, private va
 }
 
 /** Everything staff can do to one player. */
-internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val target: UUID) : Menu(plugin, viewer, 3, "Player") {
+internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val target: UUID) : Menu(plugin, viewer, 4, "Player") {
 
     private var confirmBan = 0L
 
@@ -218,7 +221,7 @@ internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val
         val player = player()
         if (player == null) {
             set(13, item(Material.BARRIER, "They left the server", "Click to go back"))
-            set(18, item(Material.ARROW, "Back", "Click to go back"))
+            set(27, item(Material.ARROW, "Back", "Click to go back"))
             return
         }
         val data = player.persistentDataContainer
@@ -233,31 +236,58 @@ internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val
         set(4, head)
 
         val length = Punishments.describe(plugin.settings().punishments().banLength())
-        set(10, item(Material.ENDER_PEARL, "Teleport to them", "Go to where they are.", "", "Click to teleport"))
-        set(12, item(Material.IRON_DOOR, "Kick", "Kick them from the server.", "", "Click to kick"))
+        val tools = plugin.staffTools()
+        set(10, item(Material.ENDER_EYE, "Spectate", "Watch them in spectator mode.", "/sentinel back to return.", "", "Click to spectate"))
+        set(11, item(Material.ENDER_PEARL, "Teleport to them", "Go to where they are.", "", "Click to teleport"))
+        val frozen = tools.isFrozen(player)
+        set(12, item(if (frozen) Material.BLUE_ICE else Material.ICE, if (frozen) "Unfreeze" else "Freeze",
+            if (frozen) "They can't move, hit or build." else "Stop them moving, hitting or building",
+            if (frozen) "" else "while you check them out.", "", if (frozen) "Click to unfreeze" else "Click to freeze", glow = frozen))
+        val watching = tools.watching(viewer) == player.uniqueId
+        set(13, item(Material.SPYGLASS, "Verbose", "Show every detection for them", "in your chat, not just flags.",
+            "", if (watching) "Click to stop" else "Click to start", glow = watching))
+        val saved = plugin.replays().list(player.name).size
+        set(14, item(Material.CLOCK, "Replays", "Saved replays of them: $saved", "", "Click to open"))
+        set(15, item(Material.IRON_DOOR, "Kick", "Kick them from the server.", "", "Click to kick"))
         val confirming = System.currentTimeMillis() - confirmBan < CONFIRM_MILLIS
-        set(14, item(if (confirming) Material.TNT else Material.BARRIER, if (confirming) "Click again to ban" else "Ban",
+        set(16, item(if (confirming) Material.TNT else Material.BARRIER, if (confirming) "Click again to ban" else "Ban",
             "Ban them for $length.", "", if (confirming) "Click again within 5 seconds" else "Click to ban",
             colour = NamedTextColor.RED, glow = confirming))
-        set(16, item(Material.MILK_BUCKET, "Clear flags", "Wipe all their saved flags.", "", "Click to clear"))
-        set(18, item(Material.ARROW, "Back", "Click to go back"))
+        set(22, item(Material.MILK_BUCKET, "Clear flags", "Wipe all their saved flags.", "", "Click to clear"))
+        set(27, item(Material.ARROW, "Back", "Click to go back"))
     }
 
     override fun click(slot: Int, type: ClickType) {
-        if (slot == 18) return PlayersMenu(plugin, viewer, 0).open()
+        if (slot == 27) return PlayersMenu(plugin, viewer, 0).open()
         val player = player() ?: return PlayersMenu(plugin, viewer, 0).open()
         val by = viewer.name
         when (slot) {
             10 -> {
                 viewer.closeInventory()
+                if (player == viewer) return say("You can't spectate yourself.")
+                plugin.staffTools().spectate(viewer, player)
+            }
+            11 -> {
+                viewer.closeInventory()
                 viewer.teleport(player)
                 say("Teleported to ${player.name}.")
             }
-            12 -> if (can("sentinel.kick")) {
+            12 -> if (can("sentinel.freeze")) {
+                val on = plugin.staffTools().toggleFreeze(player, by)
+                say(if (on) "Froze ${player.name}." else "Unfroze ${player.name}.")
+                redraw()
+            }
+            13 -> {
+                val on = plugin.staffTools().toggleVerbose(viewer, player)
+                say(if (on) "Showing every detection for ${player.name}." else "Verbose mode is off.")
+                redraw()
+            }
+            14 -> ReplaysMenu(plugin, viewer, player.name, 0).open()
+            15 -> if (can("sentinel.kick")) {
                 viewer.closeInventory()
                 plugin.punishments().kick(player.uniqueId, player.name, "Kicked by staff ($by)", by)
             }
-            14 -> if (can("sentinel.ban")) {
+            16 -> if (can("sentinel.ban")) {
                 if (System.currentTimeMillis() - confirmBan < CONFIRM_MILLIS) {
                     viewer.closeInventory()
                     plugin.punishments().ban(player.uniqueId, player.name, "Banned by staff ($by)", by)
@@ -266,7 +296,7 @@ internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val
                     redraw()
                 }
             }
-            16 -> if (can("sentinel.kick")) {
+            22 -> if (can("sentinel.kick")) {
                 plugin.flags().clear(player)
                 say("Cleared ${player.name}'s flags.")
                 redraw()
@@ -380,5 +410,60 @@ internal class AntiXrayMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(pl
             say("Couldn't save the anti-xray settings. Check the console.")
         }
         redraw()
+    }
+}
+
+/** Saved replays, newest first. Optionally only one player's. */
+internal class ReplaysMenu(plugin: SentinelAnticheat, viewer: Player, private val name: String?, private var page: Int) :
+    Menu(plugin, viewer, 6, if (name == null) "Replays" else "Replays of $name") {
+
+    private var entries = plugin.replays().list(name)
+
+    override fun fill() {
+        entries = plugin.replays().list(name)
+        val shown = entries.drop(page * PER_PAGE).take(PER_PAGE)
+        if (entries.isEmpty()) {
+            set(22, item(Material.BARRIER, "No replays yet", "A replay is saved each time", "someone is flagged."))
+        }
+        shown.forEachIndexed { i, entry ->
+            val ago = java.time.Duration.ofMillis(System.currentTimeMillis() - entry.time())
+            set(i, item(Material.PAPER, "${entry.name()}: ${entry.check()}", "Saved ${describeAgo(ago)} ago", "",
+                "Click to watch", "Shift + right-click to delete", colour = NamedTextColor.WHITE))
+        }
+        if (page > 0) set(45, item(Material.ARROW, "Previous page", "Click to go back a page"))
+        set(49, item(Material.ARROW, "Back", "Click to go back"))
+        if ((page + 1) * PER_PAGE < entries.size) set(53, item(Material.ARROW, "Next page", "Click to see more"))
+    }
+
+    override fun click(slot: Int, type: ClickType) {
+        when (slot) {
+            45 -> if (page > 0) { page--; redraw() }
+            49 -> MainMenu(plugin, viewer).open()
+            53 -> if ((page + 1) * PER_PAGE < entries.size) { page++; redraw() }
+            else -> {
+                val entry = entries.getOrNull(page * PER_PAGE + slot) ?: return
+                if (type == ClickType.SHIFT_RIGHT) {
+                    if (!can("sentinel.reload")) return
+                    plugin.replays().delete(entry)
+                    say("Deleted the replay.")
+                    redraw()
+                    return
+                }
+                val replay = plugin.replays().load(entry) ?: return say("Couldn't open that replay.")
+                viewer.closeInventory()
+                plugin.replayViewer().watch(viewer, replay)
+            }
+        }
+    }
+
+    private fun describeAgo(ago: java.time.Duration) = when {
+        ago.toMinutes() < 1 -> "${ago.seconds} seconds"
+        ago.toHours() < 1 -> "${ago.toMinutes()} minutes"
+        ago.toDays() < 1 -> "${ago.toHours()} hours"
+        else -> "${ago.toDays()} days"
+    }
+
+    private companion object {
+        const val PER_PAGE = 45
     }
 }

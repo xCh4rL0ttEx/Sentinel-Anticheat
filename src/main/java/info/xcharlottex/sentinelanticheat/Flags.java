@@ -37,7 +37,11 @@ final class Flags {
         long now = System.currentTimeMillis();
         boolean flag = strikes.add(key, now, rule.windowMillis()) >= rule.strikes();
         plugin.evidence().add(player, check, details, flag);
+        plugin.staffTools().detected(player, check, details, flag);
+        plugin.replays().detected(player, check, details, flag);
+        plugin.setbacks().pull(player, check);
         if (!flag) return;
+        plugin.replays().capture(player, check, details);
 
         strikes.clear(key);
         int total = save(player, check);

@@ -85,7 +85,7 @@ final class Database {
     }
 
     /** Files a pending Java report after Sentinel-AC bans someone. */
-    void reportBan(UUID id, String name, Check check, int flags, String banLength, Evidence.Snapshot proof) {
+    void reportBan(UUID id, String name, Check check, int flags, String banLength, Evidence.Snapshot proof, Replays.Replay film) {
         Options options = plugin.settings().database();
         if (!options.ready() || !options.reportBans()) return;
         JsonObject body = base("report");
@@ -102,6 +102,8 @@ final class Database {
             // drawn off the main thread, it takes a moment
             byte[] png = EvidenceImage.draw(new EvidenceImage.Header(name, server, check.label, flags, banLength), proof);
             if (png != null) body.addProperty("evidence_png", java.util.Base64.getEncoder().encodeToString(png));
+            byte[] map = film == null ? null : ReplayImage.draw(film);
+            if (map != null) body.addProperty("replay_png", java.util.Base64.getEncoder().encodeToString(map));
             return body;
         }).thenCompose(full -> post(options, full));
         sent.thenAccept(reply -> {

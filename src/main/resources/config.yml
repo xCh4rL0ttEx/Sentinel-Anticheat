@@ -316,6 +316,20 @@ discord:
   # Show the player's head next to each alert
   player-heads: true
 
+# Movement cheats get pulled back to where they last stood normally, as well as being flagged
+setbacks:
+  enabled: true
+
+# Saves the 30 seconds before every flag, so staff can watch it from /sentinel > Replays
+replays:
+  enabled: true
+  # Older replays are deleted, and the oldest go once there are too many
+  keep-days: 7
+  max-files: 200
+
+# Tells staff when a newer version is on GitHub
+update-checker: true
+
 # Bedrock players joining through Geyser
 # Their movement is translated from Bedrock, so some checks get it wrong for them
 #   loose: skip the checks that don't work for Bedrock and go easier on the rest
