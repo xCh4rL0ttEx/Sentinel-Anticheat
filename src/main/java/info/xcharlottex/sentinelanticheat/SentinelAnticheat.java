@@ -190,6 +190,9 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
 
     // the old plain messages had the reason in them, the new screen shows it on its own line
     private void updateOldMessages() {
+        if ("<white>[<#577BFF>Sentinel-<#CECACA>AC<white>]".equals(getConfig().getString("tag"))) {
+            getConfig().set("tag", getConfig().getDefaults().getString("tag"));
+        }
         if ("Kicked for suspicious activity ({check}). Keep it fair.".equals(getConfig().getString("punishments.kick-message"))) {
             getConfig().set("punishments.kick-message", getConfig().getDefaults().getString("punishments.kick-message"));
         }
