@@ -27,6 +27,10 @@ record Settings(
         int maxTargets,
         double maxAngle,
         double critMinHeight,
+        int boatAirTicks,
+        double noSlowMultiplier,
+        int maxPlacePerSecond,
+        int maxCps,
         Punishments.Rules punishments) {
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
@@ -64,6 +68,10 @@ record Settings(
                 Math.max(2, config.getInt("killaura.max-targets")),
                 Math.max(45, config.getDouble("killaura.max-angle")),
                 Math.max(0.05, Math.min(1, config.getDouble("criticals.min-height"))),
+                (int) Math.max(10, Math.round(config.getDouble("boat-fly.max-air-seconds") * 20)),
+                Math.max(0.5, config.getDouble("no-slow.max-times-normal")),
+                Math.max(5, config.getInt("fast-place.max-per-second")),
+                Math.max(8, config.getInt("auto-clicker.max-cps")),
                 new Punishments.Rules(
                         config.getBoolean("punishments.enabled"),
                         Math.max(60_000, Math.round(config.getDouble("punishments.window-minutes") * 60_000)),

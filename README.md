@@ -16,7 +16,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.6.0)**
+**Working now (version 0.7.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
@@ -25,6 +25,13 @@ Together, the two projects aim to make it harder for known cheaters to move from
 - **Speed:** flags players who move much faster than they should
 - **Killaura:** flags players who hit lots of targets at once, or hit things they aren't looking at
 - **Criticals:** flags players who land critical hits without really jumping or falling
+- **Boat fly:** flags boats that stay up in the air instead of falling
+- **No fall:** flags players who say they're on the ground while falling, to skip fall damage
+- **Jesus:** flags players walking on top of water or lava
+- **Step:** flags players who step straight up a full block or more without jumping
+- **No slow:** flags players moving at full speed while eating, blocking or drawing a bow
+- **Fast place:** flags players who place too many blocks in a second
+- **Auto clicker:** flags players who attack too many times in a second
 - **Invalid movement:** flags players Paper kicks for impossible movement, which hack clients often cause
 - **Kicks and bans:** players with too many flags in a short time are kicked, then banned
 - **Staff alerts:** staff get a chat message when a player is flagged
@@ -95,7 +102,7 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | Setting | What it does |
 | --- | --- |
 | `enabled` | Turns a check on or off |
-| `max-distance`, `max-per-second`, `max-messages`, `max-air-seconds`, `max-times-normal`, `max-targets`, `max-angle`, `min-height` | How strict each check is |
+| `max-distance`, `max-per-second`, `max-messages`, `max-air-seconds`, `max-times-normal`, `max-targets`, `max-angle`, `min-height`, `max-cps` | How strict each check is |
 | `strikes` and `strike-window` | How many strikes make a flag, and over how many seconds |
 | `tag` and `highlight` | The name and colors used in chat messages |
 | `alert-cooldown` | Seconds between alerts for the same player |

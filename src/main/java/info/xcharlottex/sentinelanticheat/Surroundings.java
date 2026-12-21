@@ -33,6 +33,29 @@ final class Surroundings {
         return false;
     }
 
+    /** Like onGround, but for a box somewhere else, such as where a player just moved to. */
+    static boolean groundAt(World world, BoundingBox box, Entity self) {
+        if (any(world, box.getMinX() - 0.05, box.getMaxX() + 0.05, box.getMinY() - 0.6, box.getMinY() - 0.01,
+                box.getMinZ() - 0.05, box.getMaxZ() + 0.05, block -> !block.isPassable())) return true;
+        for (Entity entity : world.getNearbyEntities(box.clone().expand(1, 1.5, 1))) {
+            if (entity != self && (entity instanceof Vehicle || entity instanceof Shulker)) return true;
+        }
+        return false;
+    }
+
+    /** Water or lava just under the box. */
+    static boolean liquidUnder(World world, BoundingBox box) {
+        return any(world, box.getMinX(), box.getMaxX(), box.getMinY() - 0.2, box.getMinY() - 0.01,
+                box.getMinZ(), box.getMaxZ(), Block::isLiquid);
+    }
+
+    /** Anything a boat could be resting on or floating in. */
+    static boolean holdsUpBoat(Entity boat) {
+        BoundingBox box = boat.getBoundingBox();
+        return any(boat.getWorld(), box.getMinX() - 0.1, box.getMaxX() + 0.1, box.getMinY() - 0.6, box.getMaxY(),
+                box.getMinZ() - 0.1, box.getMaxZ() + 0.1, block -> !block.isPassable() || block.isLiquid() || matches(block, TRICKY));
+    }
+
     static boolean nearTrickyBlocks(Player player) {
         BoundingBox box = player.getBoundingBox();
         return any(player.getWorld(), box.getMinX() - 0.4, box.getMaxX() + 0.4, box.getMinY() - 1, box.getMaxY() + 0.5,

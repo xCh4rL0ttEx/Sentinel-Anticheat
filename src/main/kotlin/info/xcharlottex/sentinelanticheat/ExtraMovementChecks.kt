@@ -1,0 +1,162 @@
+package info.xcharlottex.sentinelanticheat
+
+import org.bukkit.GameMode
+import org.bukkit.Location
+import org.bukkit.Material
+import org.bukkit.attribute.Attribute
+import org.bukkit.enchantments.Enchantment
+import org.bukkit.entity.Player
+import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerChangedWorldEvent
+import org.bukkit.event.player.PlayerMoveEvent
+import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.event.player.PlayerRespawnEvent
+import org.bukkit.event.player.PlayerTeleportEvent
+import org.bukkit.event.player.PlayerVelocityEvent
+import org.bukkit.potion.PotionEffectType
+import java.util.Locale
+import java.util.UUID
+import kotlin.math.hypot
+import kotlin.math.max
+
+/** The no fall, jesus, step and no slow checks. */
+internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, private val flags: Flags) : Listener {
+
+    private class State {
+        var graceUntil = 0L
+        var onWater = 0
+        val slowMoves = ArrayDeque<Double>()
+    }
+
+    private val states = HashMap<UUID, State>()
+
+    private fun state(player: Player) = states.getOrPut(player.uniqueId) { State().also { it.graceUntil = now() + GRACE } }
+
+    private fun now() = System.currentTimeMillis()
+
+    /** Things that move players in ways these checks can't follow. */
+    private fun isExempt(player: Player): Boolean {
+        if (player.gameMode == GameMode.CREATIVE || player.gameMode == GameMode.SPECTATOR) return true
+        if (player.allowFlight || player.isFlying || player.isGliding || player.isRiptiding || player.isDead) return true
+        if (player.isInsideVehicle || player.isClimbing || player.isInWater || player.isInLava || player.isSwimming) return true
+        return player.hasPotionEffect(PotionEffectType.LEVITATION) || player.hasPotionEffect(PotionEffectType.SLOW_FALLING)
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onMove(event: PlayerMoveEvent) {
+        val player = event.player
+        val from = event.from
+        val to = event.to
+        if (from.world != to.world || plugin.canBypass(player)) return
+        val state = state(player)
+        if (now() < state.graceUntil || isExempt(player) || Surroundings.nearTrickyBlocks(player)) {
+            state.onWater = 0
+            state.slowMoves.clear()
+            if (!isExempt(player)) checkJesus(player, state, from, to)
+            return
+        }
+        checkNoFall(player, from, to)
+        checkStep(player, from, to)
+        checkNoSlow(player, state, from, to)
+    }
+
+    private fun boxAt(player: Player, from: Location, to: Location) =
+        player.boundingBox.shift(to.x - from.x, to.y - from.y, to.z - from.z)
+
+    // the client says it's on the ground while it's clearly falling through the air
+    private fun checkNoFall(player: Player, from: Location, to: Location) {
+        if (!plugin.settings().on(Check.NO_FALL)) return
+        @Suppress("DEPRECATION")
+        val claimsGround = player.isOnGround
+        if (!claimsGround || to.y - from.y > -0.08) return
+        if (Surroundings.groundAt(to.world, boxAt(player, from, to), player)) return
+        flags.strike(player, Check.NO_FALL, String.format(Locale.ROOT, "said they were on the ground while falling %.2f blocks", from.y - to.y))
+    }
+
+    private fun checkStep(player: Player, from: Location, to: Location) {
+        if (!plugin.settings().on(Check.STEP)) return
+        val rise = to.y - from.y
+        val stepHeight = player.getAttribute(Attribute.STEP_HEIGHT)?.value ?: 0.6
+        if (rise <= max(stepHeight, 0.6) + 0.1) return
+        // a jump is never more than about half a block in one move, so this must be a step
+        if (!Surroundings.groundAt(from.world, player.boundingBox, player)) return
+        if (!Surroundings.groundAt(to.world, boxAt(player, from, to), player)) return
+        flags.strike(player, Check.STEP, String.format(Locale.ROOT, "stepped up %.2f blocks at once", rise))
+    }
+
+    private fun checkNoSlow(player: Player, state: State, from: Location, to: Location) {
+        if (!plugin.settings().on(Check.NO_SLOW)) return
+        if (!player.isHandRaised || Surroundings.onSlipperyBlocks(player) || !Surroundings.onGround(player)) {
+            state.slowMoves.clear()
+            return
+        }
+        state.slowMoves.addLast(hypot(to.x - from.x, to.z - from.z))
+        if (state.slowMoves.size < SAMPLE) return
+        if (state.slowMoves.size > SAMPLE) state.slowMoves.removeFirst()
+
+        val walking = (player.getAttribute(Attribute.MOVEMENT_SPEED)?.value ?: 0.1) * WALK_DISTANCE
+        val average = state.slowMoves.average()
+        if (average > walking * plugin.settings().noSlowMultiplier()) {
+            flags.strike(player, Check.NO_SLOW, String.format(Locale.ROOT, "moving %.1f blocks a second while using an item", average * 20))
+            state.slowMoves.clear()
+        }
+    }
+
+    private fun checkJesus(player: Player, state: State, from: Location, to: Location) {
+        if (!plugin.settings().on(Check.JESUS)) return
+        val box = boxAt(player, from, to)
+        val world = to.world
+        val walkingOnTop = !player.isInWater && !player.isInLava && !player.isSwimming &&
+            Surroundings.liquidUnder(world, box) &&
+            !Surroundings.groundAt(world, box, player) &&
+            to.y >= from.y - 0.01 &&
+            hypot(to.x - from.x, to.z - from.z) > 0.08
+        val boots = player.inventory.boots
+        val frostWalker = boots != null && boots.containsEnchantment(Enchantment.FROST_WALKER)
+        val lilyPad = to.block.type == Material.LILY_PAD || to.clone().subtract(0.0, 0.1, 0.0).block.type == Material.LILY_PAD
+        if (!walkingOnTop || frostWalker || lilyPad) {
+            state.onWater = 0
+            return
+        }
+        state.onWater++
+        if (state.onWater >= WATER_MOVES) {
+            flags.strike(player, Check.JESUS, "walked on top of ${if (to.clone().subtract(0.0, 0.1, 0.0).block.type == Material.LAVA) "lava" else "water"}")
+            state.onWater = 0
+        }
+    }
+
+    private fun pause(player: Player, millis: Long) {
+        val state = state(player)
+        state.graceUntil = max(state.graceUntil, now() + millis)
+        state.onWater = 0
+        state.slowMoves.clear()
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onVelocity(event: PlayerVelocityEvent) = pause(event.player, KNOCKBACK_GRACE)
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onTeleport(event: PlayerTeleportEvent) = pause(event.player, GRACE)
+
+    @EventHandler
+    fun onRespawn(event: PlayerRespawnEvent) = pause(event.player, GRACE)
+
+    @EventHandler
+    fun onWorldChange(event: PlayerChangedWorldEvent) = pause(event.player, GRACE)
+
+    @EventHandler
+    fun onQuit(event: PlayerQuitEvent) {
+        states.remove(event.player.uniqueId)
+    }
+
+    private companion object {
+        const val GRACE = 2500L
+        const val KNOCKBACK_GRACE = 3000L
+        const val SAMPLE = 10
+        const val WATER_MOVES = 12
+        // blocks a tick a player walks for each point of movement speed
+        const val WALK_DISTANCE = 2.16
+    }
+}

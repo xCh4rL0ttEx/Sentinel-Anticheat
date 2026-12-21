@@ -33,6 +33,11 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(movement, this);
         getServer().getPluginManager().registerEvents(new CombatChecks(this, flags), this);
         getServer().getPluginManager().registerEvents(new CriticalsCheck(this, flags), this);
+        getServer().getPluginManager().registerEvents(new ExtraMovementChecks(this, flags), this);
+        getServer().getPluginManager().registerEvents(new ActionChecks(this, flags), this);
+        VehicleChecks vehicles = new VehicleChecks(this, flags);
+        getServer().getPluginManager().registerEvents(vehicles, this);
+        vehicles.start();
         movement.start();
         getCommand("sentinel").setExecutor(new SentinelCommand(this));
         getLogger().info(status());

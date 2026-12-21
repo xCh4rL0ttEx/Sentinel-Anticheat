@@ -76,6 +76,53 @@ criticals:
   strikes: 4
   strike-window: 30
 
+# Boats staying in the air without falling.
+boat-fly:
+  enabled: true
+  max-air-seconds: 1.5
+  strikes: 2
+  strike-window: 30
+
+# Saying they're on the ground while falling through the air, to skip fall damage.
+no-fall:
+  enabled: true
+  strikes: 4
+  strike-window: 10
+
+# Walking on top of water or lava. Frost walker and lily pads are allowed for.
+jesus:
+  enabled: true
+  strikes: 2
+  strike-window: 30
+
+# Stepping straight up a full block or more without jumping.
+step:
+  enabled: true
+  strikes: 2
+  strike-window: 30
+
+# Moving at full speed while eating, drinking, blocking or drawing a bow.
+# 1.2 means faster than 1.2 times their walking speed, when it should be much slower.
+no-slow:
+  enabled: true
+  max-times-normal: 1.2
+  strikes: 3
+  strike-window: 30
+
+# Placing too many blocks in one second.
+fast-place:
+  enabled: true
+  max-per-second: 20
+  strikes: 2
+  strike-window: 30
+
+# Too many attacks in one second.
+auto-clicker:
+  enabled: true
+  max-cps: 20
+  strikes: 3
+  strike-window: 30
+
 # Paper kicks players whose client sends impossible movement, which hack clients
 # often do (like teleport reach). This counts each of those kicks as a flag.
 invalid-movement:
