@@ -257,7 +257,7 @@ Players don't need to install anything. The server needs an internet connection 
 
 ### Installation
 
-1. Download the `.jar` from [Releases](https://github.com/xCh4rL0ttEx/Sentinel-Anticheat/releases), or the newest build from the [Actions tab](https://github.com/xCh4rL0ttEx/Sentinel-Anticheat/actions).
+1. Download the `.jar` from [Releases](https://github.com/xCh4rL0ttEx/Sentinel-Anticheat/releases).
 2. Put it in your server's `plugins` folder.
 3. Restart the server. It connects to Sentinel-Database by itself.
 4. Join. Operators will see "Sentinel-Anticheat is running" in chat the first time they join.
@@ -358,26 +358,9 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 - Some hosts have no fonts installed and can't draw pictures. The detection log is sent as text instead.
 - The ping shown in the staff menu and in detection logs is the measured one, so it can differ a little from the tab list.
 
-### Building it
+## Feedback
 
-The plugin is written in Java and Kotlin. You need Java 25.
-
-```
-./gradlew build
-```
-
-The `.jar` will be in `build/libs`.
-
-## Contributing
-
-Contributions are welcome. If you want to help:
-
-1. Fork the repository
-2. Create a branch for your change
-3. Commit your work with a clear message
-4. Open a pull request describing what you changed and why
-
-Bug reports, detection ideas and false positive reports are especially useful. Please open an issue with as much detail as you can.
+Sentinel-Anticheat is made and maintained by xCh4rL0ttEx, so code changes and pull requests aren't accepted. Bug reports, detection ideas and false positive reports are very welcome though. Please open an issue with as much detail as you can.
 
 For problems with a report on Sentinel-Database itself, use the [Sentinel-Database Support Centre](https://sentinel-database.org/Support) or the [Appeals page](https://sentinel-database.org/Appeals).
 
@@ -391,7 +374,9 @@ Join the community on [Discord](https://discord.com/invite/ETujuybCGW) for suppo
 
 ## License
 
-Released under the [GNU General Public License v3.0](LICENSE).
+Copyright (c) 2026 xCh4rL0ttEx. All rights reserved.
+
+You can download the official releases and run them on your own servers for free, including servers that make money. You can't copy, edit, reupload, sell or make anything based on the code without permission. See the [LICENSE](LICENSE) for the full terms.
 
 ## Disclaimer
 
