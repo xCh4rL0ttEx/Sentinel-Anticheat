@@ -46,7 +46,8 @@ final class Database {
     private static final long CACHE_MILLIS = 10 * 60 * 1000;
 
     /** What Sentinel-Database knows about a player. */
-    record Lookup(int confirmed, int escalated, int pending, String threat, List<String> categories, String profileUrl) {
+    record Lookup(int confirmed, int escalated, int pending, String threat, List<String> categories, String profileUrl,
+                  boolean flagged) {
 
         int counted() {
             return confirmed + escalated;
@@ -149,7 +150,8 @@ final class Database {
                     number(reply, "confirmed"), number(reply, "escalated"), number(reply, "pending"),
                     reply.has("threat") ? reply.get("threat").getAsString() : "low",
                     categories,
-                    reply.has("profile_url") ? reply.get("profile_url").getAsString() : "");
+                    reply.has("profile_url") ? reply.get("profile_url").getAsString() : "",
+                    reply.has("flagged") && reply.get("flagged").getAsBoolean());
             Bukkit.getScheduler().runTask(plugin, () -> done.accept(lookup));
         });
     }
@@ -191,12 +193,14 @@ final class Database {
     }
 
     private void warnIfNeeded(String name, UUID id, Lookup lookup, Options options) {
-        boolean known = lookup.counted() >= Math.max(1, options.alertAt());
+        boolean confirmed = lookup.counted() >= Math.max(1, options.alertAt());
+        boolean known = confirmed || lookup.flagged();
         boolean pending = options.alertPending() && lookup.pending() > 0;
         if (!known && !pending) return;
 
-        String reports = known
+        String reports = confirmed
                 ? lookup.counted() + " confirmed report" + (lookup.counted() == 1 ? "" : "s")
+                : lookup.flagged() ? "a place on the Flagged Players list"
                 : lookup.pending() + " pending report" + (lookup.pending() == 1 ? "" : "s");
         NamedTextColor colour = switch (lookup.threat()) {
             case "severe" -> NamedTextColor.DARK_RED;

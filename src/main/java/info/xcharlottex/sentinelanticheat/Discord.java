@@ -80,6 +80,7 @@ final class Discord {
         send(options, embed(options, player + " has Sentinel-Database reports",
                 "[View their profile](" + lookup.profileUrl() + ")", ORANGE, player, id,
                 field("Player", player) + "," + field("Confirmed reports", String.valueOf(lookup.counted()))
+                        + (lookup.flagged() ? "," + field("Flagged Players list", "Yes") : "")
                         + "," + field("Threat", lookup.threat()) + "," + field("Categories", categories)));
     }
 
