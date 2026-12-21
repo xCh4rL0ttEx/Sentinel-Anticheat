@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.16.0)**
+**Working now (version 0.17.0)**
 
 **31 checks**
 
@@ -70,6 +70,12 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 - **Waits for knockback to arrive:** movement checks wait until the player's game has received knockback or a teleport, instead of guessing
 - **Reach rewind:** reach is measured against where the target was on the attacker's screen, not where the server has it now
 - **Lag spikes:** when a connection freezes, checks pause until it recovers, so the catch-up isn't mistaken for cheating
+
+**Bedrock players (Geyser)**
+
+- **Spots Bedrock players:** works with Geyser and Floodgate, and shows their device and controls in the staff menu
+- **Goes easier on them:** skips the checks that misfire for Bedrock and gives a little extra leeway on the rest
+- **Bedrock reports:** Bedrock cheaters are reported to Sentinel-Database by gamertag and XUID, like any other Bedrock report
 
 **Punishments**
 
@@ -131,6 +137,21 @@ Lag compensation is on, using ping packets.
 
 If the server won't allow ping packets, it says `using ping estimates` instead, and works from Minecraft's own ping number.
 
+### Bedrock players
+
+If your server lets Bedrock players in through [Geyser](https://geysermc.org), Sentinel-AC spots them automatically using Floodgate or Geyser. Nothing needs installing or setting up.
+
+Geyser translates Bedrock movement into Java movement, which isn't perfect, so some checks would flag innocent Bedrock players. By default (`bedrock.mode: loose`):
+
+- **Skipped for Bedrock players:** Timer, Velocity, Phase, Step, No fall, Jesus, Spider, Glide, High jump, No slow, Fast ladder, Impossible look, Criticals and Invalid movement
+- **Also skipped for touch players** (phones and tablets): Scaffold, Nuker, Ghost hand, and the parts of Killaura that check where they're looking, because touch players tap on things without looking at them
+- **A bit more leeway:** half a block of extra reach and 20% extra speed
+- **Still checked:** Fly, Speed, Reach, Killaura (too many targets), Boat fly, Elytra fly, Fast break, Fast place, Auto clicker, Fast bow, Fast eat, Auto totem, X-ray and Chat spam
+
+Set `bedrock.mode` to `off` to not check Bedrock players at all, or `full` to check them like Java players.
+
+Bedrock players banned by Sentinel-AC are sent to Sentinel-Database as **Bedrock reports**, using their Xbox gamertag and XUID, so they line up with reports from Bedrock realms. When they join, they're looked up the same way, including the Flagged Players list. The staff menu shows each player's edition, device and controls, like "Bedrock, Android, Touch".
+
 ### Kick and ban screens
 
 Kicked and banned players get a coloured screen instead of plain white text. It shows the Sentinel-AC tag, a red "You have been banned" or gold "You have been kicked", the reason, and when the ban ends. Banned players see the same screen if they try to rejoin.
@@ -187,8 +208,8 @@ Clicking **[View]** opens their Sentinel-Database profile. If Discord alerts are
 | Sent to Sentinel-Database | When |
 | --- | --- |
 | Your server's name, plugin version and (if you set it) address | When the server signs up and while connected |
-| The banned player's name, UUID, client brand, detection log and flags | When Sentinel-AC bans someone by itself |
-| A joining player's name and UUID | When someone joins, to look them up |
+| The banned player's name, UUID, client brand, detection log and flags (for Bedrock players, their gamertag, XUID, device and controls) | When Sentinel-AC bans someone by itself |
+| A joining player's name and UUID (or gamertag and XUID) | When someone joins, to look them up |
 
 Player coordinates are never sent, so nobody can find bases from a report.
 
@@ -286,6 +307,8 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `punishments.kick-message` and `punishments.ban-message` | The last line of the kick and ban screens. Supports colours like `<gray>` or `<#577BFF>`, and `{check}` becomes the check's name |
 | `discord.enabled` and `discord.webhook-url` | Sends alerts to a Discord channel |
 | `discord.flags`, `discord.kicks`, `discord.bans` | Which alerts get sent to Discord. Known cheater alerts follow `discord.flags` |
+| `bedrock.mode` | How Bedrock players are checked: `loose`, `off` or `full` |
+| `bedrock.extra-reach` and `bedrock.speed-leeway` | Extra reach in blocks, and how much faster Bedrock players can move, in loose mode |
 | `database.enabled` | Links the server to Sentinel-Database (on by default) |
 | `database.server-name` and `database.server-address` | How your server shows up to Sentinel-Database staff. A blank name uses the MOTD |
 | `database.api-key` | Filled in by itself. Don't change, delete or share it |
