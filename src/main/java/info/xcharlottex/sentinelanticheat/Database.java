@@ -31,7 +31,8 @@ final class Database {
 
     /** The database settings from config.yml. */
     record Options(boolean enabled, String apiKey, String url, boolean reportBans,
-                   boolean checkOnJoin, int alertAt, boolean alertPending, String serverName, String serverAddress) {
+                   boolean checkOnJoin, int alertAt, boolean alertPending, String serverName, String serverAddress,
+                   boolean blockKnown, int blockAt) {
 
         boolean ready() {
             return enabled && hasKey();
@@ -43,7 +44,7 @@ final class Database {
     }
 
     static final String DEFAULT_URL = "https://sentinel-database.org/functions/sentinelServer";
-    private static final long CACHE_MILLIS = 10 * 60 * 1000;
+    private static final long CACHE_MILLIS = 2 * 60 * 1000;
 
     /** What Sentinel-Database knows about a player. */
     record Lookup(int confirmed, int escalated, int pending, String threat, List<String> categories, String profileUrl,
@@ -135,27 +136,95 @@ final class Database {
 
     /** Asks Sentinel-Database about a player. The callback runs on the main thread, and only if it worked. */
     void lookup(String name, UUID id, Consumer<Lookup> done) {
+        Player online = Bukkit.getPlayer(id);
+        Bedrock.Info info = online == null ? null : plugin.bedrock().info(online);
+        ask(name, id, info).thenAccept(lookup -> {
+            if (lookup != null) Bukkit.getScheduler().runTask(plugin, () -> done.accept(lookup));
+        });
+    }
+
+    private CompletableFuture<Lookup> ask(String name, UUID id, Bedrock.Info info) {
         Options options = plugin.settings().database();
-        if (!options.hasKey()) return;
+        if (!options.hasKey()) return CompletableFuture.completedFuture(null);
         JsonObject body = base("lookup");
         body.addProperty("name", name);
         body.addProperty("uuid", id.toString());
-        Player online = Bukkit.getPlayer(id);
-        Bedrock.Info info = online == null ? null : plugin.bedrock().info(online);
         if (info != null) addBedrock(body, info);
-        post(options, body).thenAccept(reply -> {
-            if (reply == null || reply.has("error")) return;
-            List<String> categories = new ArrayList<>();
-            JsonArray list = reply.has("categories") ? reply.getAsJsonArray("categories") : new JsonArray();
-            list.forEach(c -> categories.add(c.getAsString()));
-            Lookup lookup = new Lookup(
-                    number(reply, "confirmed"), number(reply, "escalated"), number(reply, "pending"),
-                    reply.has("threat") ? reply.get("threat").getAsString() : "low",
-                    categories,
-                    reply.has("profile_url") ? reply.get("profile_url").getAsString() : "",
-                    reply.has("flagged") && reply.get("flagged").getAsBoolean());
-            Bukkit.getScheduler().runTask(plugin, () -> done.accept(lookup));
+        return post(options, body).thenApply(reply -> reply == null || reply.has("error") ? null : read(reply));
+    }
+
+    static Lookup read(JsonObject reply) {
+        List<String> categories = new ArrayList<>();
+        JsonArray list = reply.has("categories") ? reply.getAsJsonArray("categories") : new JsonArray();
+        list.forEach(c -> categories.add(c.getAsString()));
+        return new Lookup(
+                number(reply, "confirmed"), number(reply, "escalated"), number(reply, "pending"),
+                reply.has("threat") ? reply.get("threat").getAsString() : "low",
+                categories,
+                reply.has("profile_url") ? reply.get("profile_url").getAsString() : "",
+                reply.has("flagged") && reply.get("flagged").getAsBoolean());
+    }
+
+    /** Whether a lookup is bad enough to keep the player out. */
+    static boolean shouldBlock(Lookup lookup, Options options) {
+        return options.blockKnown() && (lookup.flagged() || lookup.counted() >= Math.max(1, options.blockAt()));
+    }
+
+    /**
+     * Checks a player before they finish joining, on the login thread. Gives the screen to kick them with,
+     * or null to let them in. If Sentinel-Database can't be reached in time, they're let in.
+     */
+    Component checkLogin(String name, UUID id) {
+        Options options = plugin.settings().database();
+        if (!options.ready() || !options.blockKnown()) return null;
+        // operators are never kept out, so the owner can't lock themselves out
+        if (Bukkit.getOfflinePlayer(id).isOp()) return null;
+        Lookup lookup;
+        try {
+            lookup = ask(name, id, plugin.bedrock().lookUp(id)).get(5, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return null;
+        }
+        if (lookup == null) return null;
+        cache.put(id, new Cached(lookup, System.currentTimeMillis()));
+        if (!shouldBlock(lookup, options)) return null;
+
+        String reports = lookup.counted() > 0
+                ? lookup.counted() + " confirmed report" + (lookup.counted() == 1 ? "" : "s")
+                : "a place on the Flagged Players list";
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            Component message = Component.textOfChildren(
+                    Component.text("Blocked ").color(NamedTextColor.RED),
+                    Component.text(name).decorate(TextDecoration.BOLD),
+                    Component.text(" from joining: " + reports + " on Sentinel-Database. "),
+                    Component.text("[View]", plugin.settings().highlight())
+                            .clickEvent(ClickEvent.openUrl(lookup.profileUrl())));
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (plugin.isStaff(online)) plugin.tell(online, message);
+            }
+            plugin.getLogger().warning("Blocked " + name + " from joining: " + reports + " on Sentinel-Database.");
+            plugin.discord().known(name, id, lookup);
         });
+        return blockedScreen(lookup);
+    }
+
+    private Component blockedScreen(Lookup lookup) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(plugin.settings().tag());
+        lines.add(Component.empty());
+        lines.add(Component.text("You can't join this server", NamedTextColor.RED, TextDecoration.BOLD));
+        lines.add(Component.empty());
+        lines.add(Component.text("You're listed on Sentinel-Database as a known cheater.", NamedTextColor.GRAY));
+        String what = lookup.counted() > 0
+                ? lookup.counted() + " confirmed report" + (lookup.counted() == 1 ? "" : "s")
+                : "On the Flagged Players list";
+        lines.add(Component.textOfChildren(Component.text(what, NamedTextColor.WHITE),
+                Component.text(", threat: ", NamedTextColor.GRAY),
+                Component.text(lookup.threat().toUpperCase(Locale.ROOT), NamedTextColor.RED)));
+        lines.add(Component.empty());
+        lines.add(Component.textOfChildren(Component.text("Think this is wrong? Appeal at ", NamedTextColor.GRAY),
+                Component.text("sentinel-database.org/Appeals", plugin.settings().highlight())));
+        return Component.join(net.kyori.adventure.text.JoinConfiguration.newlines(), lines);
     }
 
     /** Signs the server up the first time the plugin runs, and saves the key it gets back. */

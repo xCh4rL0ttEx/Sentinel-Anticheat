@@ -104,7 +104,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 - **Connects by itself:** no setup, the server signs itself up the first time it starts
 - **Shares bans:** automatic bans are sent as reports, with a picture of the detection log as evidence
-- **Checks players on join:** staff are warned when someone with confirmed reports joins
+- **Blocks known cheaters:** anyone with a confirmed report, or on the Flagged Players list, can't join (or staff are just warned, if you prefer)
 
 <img src="images/alerts.png" alt="Staff alerts in chat for reach, chat spam and fast break" width="100%">
 
@@ -231,15 +231,23 @@ This example uses made-up data. Flags are shown in red, and ping or TPS turns or
 
 Reports arrive as **pending**. Nothing is made public until Sentinel-Database staff have reviewed the report and confirmed it. Each player is reported at most once a day per server, and bans made by staff from the menu are not reported.
 
+### Blocking known cheaters
+
+Before someone finishes joining, Sentinel-AC looks them up. If they have a confirmed report, or they're on the Flagged Players list, they're stopped with a screen telling them they're listed on Sentinel-Database and how to appeal. Staff online are told, along with a Discord alert if those are on.
+
+- Operators are never blocked, so you can't lock yourself out.
+- If Sentinel-Database can't be reached within 5 seconds, the player is let in rather than kept waiting.
+- Set `database.block-known` to `false` to only warn staff instead, or raise `database.block-at` to only block players with more confirmed reports.
+
 ### Checking players when they join
 
-When someone joins, Sentinel-AC looks them up. If they have confirmed reports, staff get a chat message like this:
+Players who get in are looked up too. If they have confirmed reports (for example when blocking is off), staff get a chat message like this:
 
 ```
 [Sentinel-AC] ExamplePlayer has 3 confirmed reports on Sentinel-Database (Killaura, Reach). Threat: HIGH [View]
 ```
 
-Clicking **[View]** opens their Sentinel-Database profile. If Discord alerts are on, an alert is posted there too. Players are only warned about, never kicked, so your staff decide what to do. Lookups are remembered for 10 minutes, so players rejoining don't cause extra lookups.
+Clicking **[View]** opens their Sentinel-Database profile. If Discord alerts are on, an alert is posted there too. Lookups are remembered for 2 minutes.
 
 ### What's shared
 
@@ -255,7 +263,7 @@ Players who think they were reported by mistake can appeal on the [Sentinel-Data
 
 ### Turning it off
 
-Set `database.enabled` to `false` in `config.yml`, or left-click **Sentinel-Database** in `/sentinel`. You can also keep the link but turn off just one part with `database.report-bans` or `database.check-on-join`.
+Set `database.enabled` to `false` in `config.yml`, or left-click **Sentinel-Database** in `/sentinel`. You can also keep the link but turn off just one part with `database.report-bans`, `database.check-on-join` or `database.block-known`.
 
 ## Getting Started
 
@@ -387,6 +395,7 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `database.server-name` and `database.server-address` | How your server shows up to Sentinel-Database staff. A blank name uses the MOTD |
 | `database.api-key` | Filled in by itself. Don't change, delete or share it |
 | `database.report-bans` and `database.check-on-join` | Report automatic bans, and look players up when they join |
+| `database.block-known` and `database.block-at` | Stop players with this many confirmed reports (or on the Flagged Players list) from joining. On by default |
 | `database.alert-at` and `database.alert-pending` | How many confirmed reports before staff are warned, and whether reports still waiting for review count too |
 
 ### Good to know

@@ -236,6 +236,13 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         }
     }
 
+    @EventHandler(priority = org.bukkit.event.EventPriority.HIGH)
+    public void onKnownCheater(AsyncPlayerPreLoginEvent event) {
+        if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
+        net.kyori.adventure.text.Component screen = database.checkLogin(event.getName(), event.getUniqueId());
+        if (screen != null) event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, screen);
+    }
+
     @EventHandler
     public void onJoinAttempt(AsyncPlayerPreLoginEvent event) {
         ProfileBanList bans = Bukkit.getBanList(BanListType.PROFILE);

@@ -28,9 +28,9 @@ class DatabaseTest {
 
     @Test
     void keysNeedThePrefix() {
-        assertTrue(new Database.Options(true, "sdb_abc", "", true, true, 1, false, "", "").ready());
-        assertFalse(new Database.Options(true, "", "", true, true, 1, false, "", "").ready());
-        assertFalse(new Database.Options(false, "sdb_abc", "", true, true, 1, false, "", "").ready());
+        assertTrue(new Database.Options(true, "sdb_abc", "", true, true, 1, false, "", "", true, 1).ready());
+        assertFalse(new Database.Options(true, "", "", true, true, 1, false, "", "", true, 1).ready());
+        assertFalse(new Database.Options(false, "sdb_abc", "", true, true, 1, false, "", "", true, 1).ready());
     }
 
     @Test
@@ -58,6 +58,19 @@ class DatabaseTest {
         assertEquals("Steve Gamer", body.get("gamertag").getAsString());
         assertEquals("2535400000000000", body.get("xuid").getAsString());
         assertEquals("Bedrock, Android, Touch", info.describe());
+    }
+
+    @Test
+    void knownCheatersAreBlocked() {
+        var on = new Database.Options(true, "sdb_abc", "", true, true, 1, false, "", "", true, 1);
+        var off = new Database.Options(true, "sdb_abc", "", true, true, 1, false, "", "", false, 1);
+        var reported = new Database.Lookup(1, 0, 0, "moderate", List.of(), "", false);
+        var flaggedOnly = new Database.Lookup(0, 0, 0, "high", List.of(), "", true);
+        var pendingOnly = new Database.Lookup(0, 0, 3, "low", List.of(), "", false);
+        assertTrue(Database.shouldBlock(reported, on));
+        assertTrue(Database.shouldBlock(flaggedOnly, on));
+        assertFalse(Database.shouldBlock(pendingOnly, on));
+        assertFalse(Database.shouldBlock(reported, off));
     }
 
     @Test

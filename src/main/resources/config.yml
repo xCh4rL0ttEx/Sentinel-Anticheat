@@ -367,5 +367,9 @@ database:
   alert-at: 1
   # Also warn about players who only have reports waiting for review
   alert-pending: false
+  # Stop known cheaters joining: anyone with this many confirmed reports, or on the Flagged Players list
+  # Operators are never blocked. Set block-known to false to only warn staff instead
+  block-known: true
+  block-at: 1
   # Only change this if the Sentinel-Database staff tell you to
   url: "https://sentinel-database.org/functions/sentinelServer"

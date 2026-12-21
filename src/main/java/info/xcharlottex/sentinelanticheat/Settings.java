@@ -115,7 +115,9 @@ record Settings(
                         config.getInt("database.alert-at", 1),
                         config.getBoolean("database.alert-pending", false),
                         config.getString("database.server-name", ""),
-                        config.getString("database.server-address", "")),
+                        config.getString("database.server-address", ""),
+                        config.getBoolean("database.block-known", true),
+                        config.getInt("database.block-at", 1)),
                 new Bedrock.Options(
                         Bedrock.Mode.from(config.getString("bedrock.mode", "loose")),
                         Math.max(0, config.getDouble("bedrock.extra-reach", 0.5)),

@@ -123,7 +123,7 @@ final class Bedrock implements Listener {
     }
 
     /** Asks Floodgate, then Geyser. Done by name, so neither is needed to run. */
-    private Info lookUp(UUID id) {
+    Info lookUp(UUID id) {
         try {
             Class<?> api = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
             Object floodgate = api.getMethod("getInstance").invoke(null);
