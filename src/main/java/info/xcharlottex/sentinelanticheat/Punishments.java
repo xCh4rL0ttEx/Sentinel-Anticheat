@@ -10,13 +10,37 @@ import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
 
-/** Kicks or bans players who get too many flags in a short time. */
+/** Kicks or bans players when a check is sure, or when they keep getting flagged. */
 final class Punishments {
 
-    enum Action { NONE, KICK, BAN }
+    /** What a check does when it flags someone. ALERT only tells staff. */
+    enum Action {
+        ALERT, KICK, BAN;
+
+        static Action from(String text, Action fallback) {
+            if (text == null) return fallback;
+            try {
+                return valueOf(text.trim().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                return fallback;
+            }
+        }
+
+        Action next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+
+        String label() {
+            return switch (this) {
+                case ALERT -> "Alert staff";
+                case KICK -> "Kick";
+                case BAN -> "Ban";
+            };
+        }
+    }
 
     /** The punishment settings from config.yml. */
-    record Rules(boolean enabled, long windowMillis, int kickAt, int banAt, Duration banLength,
+    record Rules(boolean enabled, long windowMillis, int banAt, Duration banLength,
                  boolean punishStaff, String kickMessage, String banMessage) {
     }
 
@@ -28,11 +52,10 @@ final class Punishments {
         this.plugin = plugin;
     }
 
-    /** What to do once someone has this many flags in the window. 0 turns a step off. */
-    static Action decide(int flags, int kickAt, int banAt) {
-        if (banAt > 0 && flags >= banAt) return Action.BAN;
-        if (kickAt > 0 && flags >= kickAt) return Action.KICK;
-        return Action.NONE;
+    /** The check's own action, or a ban once someone has too many flags in the window. 0 turns that off. */
+    static Action decide(Action checkAction, int recentFlags, int banAt) {
+        if (banAt > 0 && recentFlags >= banAt) return Action.BAN;
+        return checkAction;
     }
 
     /** Reads lengths like 30m, 12h, 7d or 2w. Anything else, like "forever", means no end. */
@@ -70,43 +93,54 @@ final class Punishments {
     }
 
     /** Called every time a player gets a flag. */
-    void flagged(UUID id, String name) {
+    void flagged(UUID id, String name, Check check) {
         Rules rules = plugin.settings().punishments();
         if (!rules.enabled()) return;
         Player online = Bukkit.getPlayer(id);
         if (online != null && !rules.punishStaff() && plugin.isStaff(online)) return;
 
         int count = recent.add(id, System.currentTimeMillis(), rules.windowMillis());
-        Action action = decide(count, rules.kickAt(), rules.banAt());
-        if (action == Action.NONE) return;
+        Action action = decide(plugin.settings().rules().get(check).action(), count, rules.banAt());
+        if (action == Action.ALERT) return;
         if (action == Action.BAN) recent.clear(id);
 
-        String why = count + " flags in " + describe(Duration.ofMillis(rules.windowMillis()));
+        String why = rules.banAt() > 0 && count >= rules.banAt()
+                ? count + " flags in " + describe(Duration.ofMillis(rules.windowMillis()))
+                : check.label;
         // wait a tick so it doesn't happen in the middle of a check
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (action == Action.KICK) kick(id, name, rules, why);
-            else ban(id, name, rules, why);
+            if (action == Action.KICK) kick(id, name, check.label, "Sentinel-AC (" + why + ")");
+            else ban(id, name, check.label, "Sentinel-AC (" + why + ")");
         });
     }
 
-    private void kick(UUID id, String name, Rules rules, String why) {
+    /** Kicks a player now. Returns false if they're not online. */
+    boolean kick(UUID id, String name, String reason, String by) {
         Player player = Bukkit.getPlayer(id);
-        if (player == null) return;
-        player.kick(Component.textOfChildren(plugin.settings().tag(), Component.newline(), Component.text(rules.kickMessage())));
-        tellStaff(name, "was kicked by Sentinel-AC (" + why + ").");
+        if (player == null) return false;
+        String message = plugin.settings().punishments().kickMessage().replace("{check}", reason);
+        player.kick(Component.textOfChildren(plugin.settings().tag(), Component.newline(), Component.text(message)));
+        tellStaff(name, "was kicked by " + by + ".");
+        return true;
     }
 
-    private void ban(UUID id, String name, Rules rules, String why) {
-        String reason = "[Sentinel-AC] " + rules.banMessage();
+    /** Bans a player now, online or not, for the configured length. */
+    void ban(UUID id, String name, String reason, String by) {
+        Rules rules = plugin.settings().punishments();
+        String message = "[Sentinel-AC] " + rules.banMessage().replace("{check}", reason);
         Player player = Bukkit.getPlayer(id);
         if (player != null) {
-            player.ban(reason, rules.banLength(), "Sentinel-AC", true);
+            player.ban(message, rules.banLength(), "Sentinel-AC", true);
         } else {
             OfflinePlayer offline = Bukkit.getOfflinePlayer(id);
-            offline.ban(reason, rules.banLength(), "Sentinel-AC");
+            offline.ban(message, rules.banLength(), "Sentinel-AC");
         }
         String forHow = rules.banLength() == null ? "forever" : "for " + describe(rules.banLength());
-        tellStaff(name, "was banned " + forHow + " by Sentinel-AC (" + why + ").");
+        tellStaff(name, "was banned " + forHow + " by " + by + ".");
+    }
+
+    void forget(UUID id) {
+        recent.clear(id);
     }
 
     private void tellStaff(String name, String what) {

@@ -21,13 +21,15 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
 
     private Settings settings;
     private Flags flags;
+    private Punishments punishments;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         load();
         getServer().getPluginManager().registerEvents(this, this);
-        flags = new Flags(this, new Punishments(this));
+        punishments = new Punishments(this);
+        flags = new Flags(this, punishments);
         MovementChecks movement = new MovementChecks(this, flags);
         getServer().getPluginManager().registerEvents(new Checks(this, flags), this);
         getServer().getPluginManager().registerEvents(movement, this);
@@ -40,11 +42,28 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         vehicles.start();
         movement.start();
         getCommand("sentinel").setExecutor(new SentinelCommand(this));
+        getServer().getPluginManager().registerEvents(new MenuListener(), this);
         getLogger().info(status());
     }
 
     Settings settings() {
         return settings;
+    }
+
+    Flags flags() {
+        return flags;
+    }
+
+    Punishments punishments() {
+        return punishments;
+    }
+
+    /** Changes one setting in config.yml and reloads. */
+    void setOption(String path, Object value) {
+        reloadConfig();
+        getConfig().set(path, value);
+        saveConfig();
+        load();
     }
 
     boolean isStaff(Player player) {

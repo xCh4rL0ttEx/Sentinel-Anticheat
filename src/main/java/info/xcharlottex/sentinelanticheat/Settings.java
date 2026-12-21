@@ -36,7 +36,7 @@ record Settings(
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
 
     /** How many strikes make a flag, and over how long. */
-    record Rule(boolean enabled, int strikes, long windowMillis) {
+    record Rule(boolean enabled, int strikes, long windowMillis, Punishments.Action action) {
     }
 
     static Settings from(FileConfiguration config) {
@@ -45,7 +45,8 @@ record Settings(
             rules.put(check, new Rule(
                     config.getBoolean(check.path + ".enabled"),
                     Math.max(1, config.getInt(check.path + ".strikes")),
-                    seconds(config, check.path + ".strike-window")));
+                    seconds(config, check.path + ".strike-window"),
+                    Punishments.Action.from(config.getString(check.path + ".action"), Punishments.Action.KICK)));
         }
         TextColor highlight = TextColor.fromHexString(config.getString("highlight", ""));
         return new Settings(
@@ -75,12 +76,11 @@ record Settings(
                 new Punishments.Rules(
                         config.getBoolean("punishments.enabled"),
                         Math.max(60_000, Math.round(config.getDouble("punishments.window-minutes") * 60_000)),
-                        Math.max(0, config.getInt("punishments.kick-at")),
                         Math.max(0, config.getInt("punishments.ban-at")),
                         Punishments.length(config.getString("punishments.ban-length")),
                         config.getBoolean("punishments.punish-staff"),
-                        config.getString("punishments.kick-message", "Kicked for suspicious activity."),
-                        config.getString("punishments.ban-message", "Banned for suspicious activity.")));
+                        config.getString("punishments.kick-message", "Kicked for suspicious activity ({check})."),
+                        config.getString("punishments.ban-message", "Banned for suspicious activity ({check}).")));
     }
 
     boolean on(Check check) {

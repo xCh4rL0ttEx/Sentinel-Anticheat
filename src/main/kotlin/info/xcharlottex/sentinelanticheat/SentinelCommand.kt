@@ -16,6 +16,15 @@ internal class SentinelCommand(private val plugin: SentinelAnticheat) : TabExecu
 
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<out String>): Boolean {
         val action = args.firstOrNull()?.lowercase()
+        // no arguments opens the staff menu
+        if (action == null) {
+            when {
+                sender !is Player -> return false
+                !plugin.isStaff(sender) -> plugin.tell(sender, text("You can't use that."))
+                else -> MainMenu(plugin, sender).open()
+            }
+            return true
+        }
         if (action !in actions) return false
         if (!canUse(sender, action)) {
             plugin.tell(sender, text("You can't use that."))

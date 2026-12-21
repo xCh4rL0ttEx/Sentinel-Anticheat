@@ -16,7 +16,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.7.0)**
+**Working now (version 0.8.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
@@ -33,10 +33,11 @@ Together, the two projects aim to make it harder for known cheaters to move from
 - **Fast place:** flags players who place too many blocks in a second
 - **Auto clicker:** flags players who attack too many times in a second
 - **Invalid movement:** flags players Paper kicks for impossible movement, which hack clients often cause
-- **Kicks and bans:** players with too many flags in a short time are kicked, then banned
-- **Staff alerts:** staff get a chat message when a player is flagged
+- **Kicks and bans:** each check kicks or bans by itself depending on how serious it is, and repeat offenders are banned
+- **Staff menu:** `/sentinel` opens a menu to manage players, checks and punishments, no commands needed
+- **Staff alerts:** staff get a chat message whenever a player is flagged, kicked or banned
 - **Saved flags:** each player's flags are kept after they leave
-- **Staff commands:** view flags, kick players and turn checks on or off
+
 
 <img src="images/alerts.png" alt="Staff alerts in chat for reach, chat spam and fast break" width="100%">
 
@@ -50,9 +51,17 @@ It looks at what players do in the world. It can't see which client someone is u
 2. The checks watch for things a normal player can't do.
 3. Each suspicious action is a strike. Enough strikes in a short time make a flag, so one lag spike isn't enough.
 4. Staff are alerted in chat and the flag is saved.
-5. Flags from every check add up. By default, 3 flags within 30 minutes gets a kick, and 5 gets a 7 day ban. Staff are told each time.
+5. What happens next depends on the check:
 
-You can change the numbers, the ban length and the messages, or turn punishments off so flags are only alerts. Staff are never punished unless you turn that on.
+| Check | What it does by default |
+| --- | --- |
+| Fly, Killaura, Boat fly | Ban |
+| Reach, Fast break, Chat spam, Speed, Criticals, No fall, Jesus, Step, No slow, Fast place, Auto clicker | Kick |
+| Invalid movement | Alert staff (Paper has already kicked them) |
+
+6. Repeat offenders are banned. By default, 3 flags from any checks within 30 minutes is a 7 day ban, even if each one was only a kick.
+
+You can change what each check does in the staff menu or in `config.yml`, or turn punishments off so flags are only alerts. Staff are never punished unless you turn that on.
 
 ## Getting Started
 
@@ -86,10 +95,24 @@ To stop a player being checked:
 
 If you use a permissions plugin, `sentinel.staff` and `sentinel.bypass` do the same.
 
+### Staff menu
+
+Staff type `/sentinel` to open a menu:
+
+- **Players:** everyone online, most flagged first. Click someone to see their flags, teleport to them, kick, ban (click twice to confirm) or clear their flags
+- **Checks:** left-click a check to turn it on or off, right-click to change what it does (alert, kick or ban)
+- **Punishments:** turn automatic kicks and bans on or off
+- **Reload config:** load changes made to `config.yml`
+
+Every change made in the menu is saved to `config.yml`.
+
 ### Commands
+
+The menu does everything, but these still work, including from the console.
 
 | Command | What it does | Who can use it |
 | --- | --- | --- |
+| `/sentinel` | Opens the staff menu | Staff |
 | `/sentinel flags <player>` | Shows a player's flags, even if they've left | Staff |
 | `/sentinel kick <player> [reason]` | Kicks a player and tells staff | Operators, or `sentinel.kick` |
 | `/sentinel check <check> <on or off>` | Turns a check on or off | Operators, or `sentinel.checks` |
@@ -107,11 +130,11 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `tag` and `highlight` | The name and colors used in chat messages |
 | `alert-cooldown` | Seconds between alerts for the same player |
 | `punishments.enabled` | Turns automatic kicks and bans on or off |
-| `punishments.window-minutes` | Flags only add up if they happen within this many minutes |
-| `punishments.kick-at` and `punishments.ban-at` | How many flags get a kick or a ban. 0 turns that step off |
+| `action` | What a check does when it flags someone: `alert`, `kick` or `ban` |
+| `punishments.ban-at` and `punishments.window-minutes` | How many flags from any checks, within how many minutes, get a ban. 0 turns this off |
 | `punishments.ban-length` | How long bans last, like `30m`, `12h`, `7d`, `2w` or `forever` |
 | `punishments.punish-staff` | Whether staff can be kicked or banned too |
-| `punishments.kick-message` and `punishments.ban-message` | What the player sees |
+| `punishments.kick-message` and `punishments.ban-message` | What the player sees. `{check}` becomes the check's name |
 
 ### Good to know
 

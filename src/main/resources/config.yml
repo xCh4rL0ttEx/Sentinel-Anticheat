@@ -1,5 +1,6 @@
 # Change these to make the checks stricter or more relaxed.
-# Then run /sentinel reload
+# Most of this can also be changed in game with /sentinel
+# action is what happens when a check flags someone: alert, kick or ban
 
 # Players with this tag get the alerts. Operators always get them.
 staff-tag: sentinel_staff
@@ -20,6 +21,7 @@ alert-cooldown: 5
 # Gear that gives extra reach is allowed for.
 reach:
   enabled: true
+  action: kick
   max-distance: 4.5
   spear-extra: 2
   strikes: 3
@@ -29,6 +31,7 @@ reach:
 # Turn this off or raise it if you use a tree chopping or vein mining plugin.
 fast-break:
   enabled: true
+  action: kick
   max-per-second: 30
   strikes: 2
   strike-window: 30
@@ -36,6 +39,7 @@ fast-break:
 # Sending messages too quickly, or the same one over and over.
 spam:
   enabled: true
+  action: kick
   max-messages: 5
   message-window: 5
   max-repeats: 3
@@ -47,6 +51,7 @@ spam:
 # Elytra, water, ladders, slime, knockback and jump boost are allowed for.
 fly:
   enabled: true
+  action: ban
   max-air-seconds: 1
   strikes: 3
   strike-window: 30
@@ -55,6 +60,7 @@ fly:
 # over half a second. Speed potions, ice and knockback are allowed for.
 speed:
   enabled: true
+  action: kick
   max-times-normal: 4
   strikes: 3
   strike-window: 30
@@ -63,6 +69,7 @@ speed:
 # max-angle is in degrees, 90 means anything beside or behind them.
 killaura:
   enabled: true
+  action: ban
   max-targets: 4
   max-angle: 90
   strikes: 3
@@ -72,6 +79,7 @@ killaura:
 # min-height is how far off the ground a real critical needs, in blocks.
 criticals:
   enabled: true
+  action: kick
   min-height: 0.2
   strikes: 4
   strike-window: 30
@@ -79,6 +87,7 @@ criticals:
 # Boats staying in the air without falling.
 boat-fly:
   enabled: true
+  action: ban
   max-air-seconds: 1.5
   strikes: 2
   strike-window: 30
@@ -86,18 +95,21 @@ boat-fly:
 # Saying they're on the ground while falling through the air, to skip fall damage.
 no-fall:
   enabled: true
+  action: kick
   strikes: 4
   strike-window: 10
 
 # Walking on top of water or lava. Frost walker and lily pads are allowed for.
 jesus:
   enabled: true
+  action: kick
   strikes: 2
   strike-window: 30
 
 # Stepping straight up a full block or more without jumping.
 step:
   enabled: true
+  action: kick
   strikes: 2
   strike-window: 30
 
@@ -105,6 +117,7 @@ step:
 # 1.2 means faster than 1.2 times their walking speed, when it should be much slower.
 no-slow:
   enabled: true
+  action: kick
   max-times-normal: 1.2
   strikes: 3
   strike-window: 30
@@ -112,6 +125,7 @@ no-slow:
 # Placing too many blocks in one second.
 fast-place:
   enabled: true
+  action: kick
   max-per-second: 20
   strikes: 2
   strike-window: 30
@@ -119,6 +133,7 @@ fast-place:
 # Too many attacks in one second.
 auto-clicker:
   enabled: true
+  action: kick
   max-cps: 20
   strikes: 3
   strike-window: 30
@@ -127,21 +142,23 @@ auto-clicker:
 # often do (like teleport reach). This counts each of those kicks as a flag.
 invalid-movement:
   enabled: true
+  action: alert
   strikes: 1
   strike-window: 30
 
-# Kick or ban players who get too many flags, from any checks added together.
-# Set kick-at or ban-at to 0 to turn that step off.
+# What happens when a check flags someone is set by each check's action:
+#   alert  only tells staff
+#   kick   kicks them
+#   ban    bans them for ban-length
 punishments:
   enabled: true
-  # Flags only count if they happen within this many minutes of each other
+  # Repeat offenders: this many flags from any checks within window-minutes is a ban. 0 turns it off
+  ban-at: 3
   window-minutes: 30
-  kick-at: 3
-  ban-at: 5
   # How long bans last, like 30m, 12h, 7d or 2w. Use "forever" for no end.
   ban-length: 7d
   # Staff (operators or the staff tag) can be punished too
   punish-staff: false
-  kick-message: "Kicked for suspicious activity. Keep it fair."
-  ban-message: "Banned for suspicious activity. If this is wrong, contact the staff team."
-
+  # {check} becomes the check's name
+  kick-message: "Kicked for suspicious activity ({check}). Keep it fair."
+  ban-message: "Banned for suspicious activity ({check}). If this is wrong, contact the staff team."

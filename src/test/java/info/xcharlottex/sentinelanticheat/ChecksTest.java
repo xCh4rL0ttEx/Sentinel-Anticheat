@@ -66,8 +66,9 @@ class ChecksTest {
             assertEquals(0.2, settings.critMinHeight());
             assertEquals(30, settings.boatAirTicks());
             assertEquals(20, settings.maxCps());
-            assertEquals(3, settings.punishments().kickAt());
-            assertEquals(5, settings.punishments().banAt());
+            assertEquals(3, settings.punishments().banAt());
+            assertEquals(Punishments.Action.BAN, settings.rules().get(Check.FLY).action());
+            assertEquals(Punishments.Action.ALERT, settings.rules().get(Check.INVALID_MOVEMENT).action());
             assertEquals(java.time.Duration.ofDays(7), settings.punishments().banLength());
             assertEquals(20, settings.maxAirTicks());
             assertEquals(4, settings.speedMultiplier());
@@ -76,7 +77,7 @@ class ChecksTest {
             assertEquals(4.5, settings.maxDistance());
             assertEquals(30, settings.maxPerSecond());
             assertEquals(LIMITS, settings.chat());
-            assertEquals(new Settings.Rule(true, 3, 30000), settings.rules().get(Check.REACH));
+            assertEquals(new Settings.Rule(true, 3, 30000, Punishments.Action.KICK), settings.rules().get(Check.REACH));
             assertEquals(0x577BFF, settings.highlight().value());
         }
     }

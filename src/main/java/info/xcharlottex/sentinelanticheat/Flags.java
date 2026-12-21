@@ -38,7 +38,7 @@ final class Flags {
 
         strikes.clear(key);
         int total = save(player, check);
-        punishments.flagged(player.getUniqueId(), player.getName());
+        punishments.flagged(player.getUniqueId(), player.getName(), check);
 
         Long last = lastAlert.get(key);
         if (last != null && now - last < plugin.settings().alertCooldown()) return;
@@ -73,6 +73,19 @@ final class Flags {
             if (plugin.isStaff(online)) plugin.tell(online, message);
         }
         plugin.getLogger().warning(player.getName() + " flagged for " + check.label + end);
+    }
+
+    /** Wipes a player's saved flags. */
+    void clear(Player player) {
+        for (Check check : Check.values()) player.getPersistentDataContainer().remove(key(plugin, check));
+        punishments.forget(player.getUniqueId());
+        forget(player.getUniqueId());
+    }
+
+    static int total(SentinelAnticheat plugin, PersistentDataContainerView data) {
+        int sum = 0;
+        for (Check check : Check.values()) sum += total(plugin, data, check);
+        return sum;
     }
 
     void forget(UUID player) {

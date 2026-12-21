@@ -1,0 +1,279 @@
+package info.xcharlottex.sentinelanticheat
+
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.Component.text
+import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.TextColor
+import net.kyori.adventure.text.format.TextDecoration
+import org.bukkit.Bukkit
+import org.bukkit.Material
+import org.bukkit.entity.Player
+import org.bukkit.event.EventHandler
+import org.bukkit.event.Listener
+import org.bukkit.event.inventory.ClickType
+import org.bukkit.event.inventory.InventoryClickEvent
+import org.bukkit.event.inventory.InventoryDragEvent
+import org.bukkit.inventory.Inventory
+import org.bukkit.inventory.InventoryHolder
+import org.bukkit.inventory.ItemFlag
+import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.SkullMeta
+import java.util.UUID
+
+private val BLUE = TextColor.color(0x577BFF)
+
+/** A chest menu. Each screen fills itself and handles its own clicks. */
+internal abstract class Menu(protected val plugin: SentinelAnticheat, protected val viewer: Player, rows: Int, title: String) : InventoryHolder {
+
+    private val inventory: Inventory = Bukkit.createInventory(this, rows * 9,
+        Component.textOfChildren(text("Sentinel-AC ", BLUE), text(title, NamedTextColor.DARK_GRAY)))
+
+    override fun getInventory() = inventory
+
+    fun open() {
+        redraw()
+        viewer.openInventory(inventory)
+    }
+
+    fun redraw() {
+        val pane = ItemStack(Material.GRAY_STAINED_GLASS_PANE).apply { editMeta { it.isHideTooltip = true } }
+        for (slot in 0 until inventory.size) inventory.setItem(slot, pane)
+        fill()
+    }
+
+    protected abstract fun fill()
+
+    abstract fun click(slot: Int, type: ClickType)
+
+    protected fun set(slot: Int, item: ItemStack) = inventory.setItem(slot, item)
+
+    protected fun say(message: String) = plugin.tell(viewer, text(message))
+
+    protected fun can(permission: String): Boolean {
+        if (viewer.hasPermission(permission)) return true
+        say("You can't use that.")
+        return false
+    }
+}
+
+internal fun item(material: Material, name: String, vararg lore: String, colour: TextColor = NamedTextColor.WHITE, glow: Boolean = false): ItemStack {
+    val item = ItemStack(material)
+    item.editMeta { meta ->
+        meta.displayName(text(name, colour).decoration(TextDecoration.ITALIC, false).decorate(TextDecoration.BOLD))
+        meta.lore(lore.map { line(it) })
+        meta.addItemFlags(*ItemFlag.values())
+        if (glow) meta.setEnchantmentGlintOverride(true)
+    }
+    return item
+}
+
+private fun line(text: String): Component =
+    text(text, if (text.startsWith("Click") || text.startsWith("Left") || text.startsWith("Right")) BLUE else NamedTextColor.GRAY)
+        .decoration(TextDecoration.ITALIC, false)
+
+/** The first screen /sentinel opens. */
+internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin, viewer, 3, "Staff") {
+
+    override fun fill() {
+        val settings = plugin.settings()
+        val rules = settings.punishments()
+        val online = Bukkit.getOnlinePlayers().size
+        set(4, item(Material.SHIELD, "Sentinel-AC ${plugin.pluginMeta.version}",
+            "Checks on: ${settings.running().size} of ${Check.entries.size}", "Players online: $online", colour = BLUE))
+        set(11, item(Material.PLAYER_HEAD, "Players", "See who's online and their flags.", "Kick, ban, teleport or clear flags.", "", "Click to open"))
+        set(13, item(Material.COMPARATOR, "Checks", "Turn checks on or off, and pick", "what each one does when it flags.", "", "Click to open"))
+        set(15, item(if (rules.enabled()) Material.IRON_SWORD else Material.WOODEN_SWORD, "Punishments",
+            "Automatic kicks and bans: ${if (rules.enabled()) "on" else "off"}",
+            "Ban after ${rules.banAt()} flags in ${Punishments.describe(java.time.Duration.ofMillis(rules.windowMillis()))}",
+            "Ban length: ${Punishments.describe(rules.banLength())}",
+            "", "Click to turn ${if (rules.enabled()) "off" else "on"}", glow = rules.enabled()))
+        set(22, item(Material.REPEATER, "Reload config", "Load changes made to config.yml.", "", "Click to reload"))
+    }
+
+    override fun click(slot: Int, type: ClickType) {
+        when (slot) {
+            11 -> PlayersMenu(plugin, viewer, 0).open()
+            13 -> ChecksMenu(plugin, viewer).open()
+            15 -> if (can("sentinel.checks")) {
+                val on = !plugin.settings().punishments().enabled()
+                plugin.setOption("punishments.enabled", on)
+                say("Automatic punishments are now ${if (on) "on" else "off"}.")
+                redraw()
+            }
+            22 -> if (can("sentinel.reload")) {
+                plugin.load()
+                say("Config reloaded. ${plugin.status()}")
+                redraw()
+            }
+        }
+    }
+}
+
+/** Online players, most flagged first. */
+internal class PlayersMenu(plugin: SentinelAnticheat, viewer: Player, private var page: Int) : Menu(plugin, viewer, 6, "Players") {
+
+    private var shown: List<Player> = emptyList()
+
+    override fun fill() {
+        val players = Bukkit.getOnlinePlayers().filter { viewer.canSee(it) }
+            .sortedWith(compareByDescending<Player> { Flags.total(plugin, it.persistentDataContainer) }.thenBy { it.name.lowercase() })
+        val pages = maxOf(1, (players.size + 44) / 45)
+        page = page.coerceIn(0, pages - 1)
+        shown = players.drop(page * 45).take(45)
+        shown.forEachIndexed { i, player -> set(i, head(player)) }
+
+        set(45, item(Material.ARROW, "Back", "Click to go back"))
+        set(49, item(Material.BOOK, "Page ${page + 1} of $pages", "${players.size} players online"))
+        if (page > 0) set(48, item(Material.ARROW, "Previous page", "Click to go back a page"))
+        if (page < pages - 1) set(50, item(Material.ARROW, "Next page", "Click for the next page"))
+    }
+
+    private fun head(player: Player): ItemStack {
+        val data = player.persistentDataContainer
+        val total = Flags.total(plugin, data)
+        val lines = mutableListOf("Flags: $total")
+        Check.entries.forEach { check ->
+            val n = Flags.total(plugin, data, check)
+            if (n > 0) lines += " ${check.label}: $n"
+        }
+        lines += listOf("", "Click to manage")
+        val item = item(Material.PLAYER_HEAD, player.name, *lines.toTypedArray(),
+            colour = if (total == 0) NamedTextColor.WHITE else NamedTextColor.RED)
+        item.editMeta(SkullMeta::class.java) { it.setOwningPlayer(player) }
+        return item
+    }
+
+    override fun click(slot: Int, type: ClickType) {
+        when (slot) {
+            45 -> MainMenu(plugin, viewer).open()
+            48 -> { page--; redraw() }
+            50 -> { page++; redraw() }
+            else -> shown.getOrNull(slot)?.let { PlayerMenu(plugin, viewer, it.uniqueId).open() }
+        }
+    }
+}
+
+/** Everything staff can do to one player. */
+internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val target: UUID) : Menu(plugin, viewer, 3, "Player") {
+
+    private var confirmBan = 0L
+
+    private fun player() = Bukkit.getPlayer(target)
+
+    override fun fill() {
+        val player = player()
+        if (player == null) {
+            set(13, item(Material.BARRIER, "They left the server", "Click to go back"))
+            set(18, item(Material.ARROW, "Back", "Click to go back"))
+            return
+        }
+        val data = player.persistentDataContainer
+        val lines = mutableListOf("Flags: ${Flags.total(plugin, data)}", "Ping: ${player.ping}ms", "Mode: ${player.gameMode.name.lowercase()}")
+        Check.entries.forEach { check ->
+            val n = Flags.total(plugin, data, check)
+            if (n > 0) lines += " ${check.label}: $n"
+        }
+        val head = item(Material.PLAYER_HEAD, player.name, *lines.toTypedArray(), colour = BLUE)
+        head.editMeta(SkullMeta::class.java) { it.setOwningPlayer(player) }
+        set(4, head)
+
+        val length = Punishments.describe(plugin.settings().punishments().banLength())
+        set(10, item(Material.ENDER_PEARL, "Teleport to them", "Go to where they are.", "", "Click to teleport"))
+        set(12, item(Material.IRON_DOOR, "Kick", "Kick them from the server.", "", "Click to kick"))
+        val confirming = System.currentTimeMillis() - confirmBan < CONFIRM_MILLIS
+        set(14, item(if (confirming) Material.TNT else Material.BARRIER, if (confirming) "Click again to ban" else "Ban",
+            "Ban them for $length.", "", if (confirming) "Click again within 5 seconds" else "Click to ban",
+            colour = NamedTextColor.RED, glow = confirming))
+        set(16, item(Material.MILK_BUCKET, "Clear flags", "Wipe all their saved flags.", "", "Click to clear"))
+        set(18, item(Material.ARROW, "Back", "Click to go back"))
+    }
+
+    override fun click(slot: Int, type: ClickType) {
+        if (slot == 18) return PlayersMenu(plugin, viewer, 0).open()
+        val player = player() ?: return PlayersMenu(plugin, viewer, 0).open()
+        val by = viewer.name
+        when (slot) {
+            10 -> {
+                viewer.closeInventory()
+                viewer.teleport(player)
+                say("Teleported to ${player.name}.")
+            }
+            12 -> if (can("sentinel.kick")) {
+                viewer.closeInventory()
+                plugin.punishments().kick(player.uniqueId, player.name, "kicked by staff", by)
+            }
+            14 -> if (can("sentinel.ban")) {
+                if (System.currentTimeMillis() - confirmBan < CONFIRM_MILLIS) {
+                    viewer.closeInventory()
+                    plugin.punishments().ban(player.uniqueId, player.name, "banned by staff", by)
+                } else {
+                    confirmBan = System.currentTimeMillis()
+                    redraw()
+                }
+            }
+            16 -> if (can("sentinel.kick")) {
+                plugin.flags().clear(player)
+                say("Cleared ${player.name}'s flags.")
+                redraw()
+            }
+        }
+    }
+
+    private companion object {
+        const val CONFIRM_MILLIS = 5000L
+    }
+}
+
+/** Every check. Left-click turns it on or off, right-click changes what it does. */
+internal class ChecksMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin, viewer, 3, "Checks") {
+
+    private val checks = Check.entries
+
+    override fun fill() {
+        val settings = plugin.settings()
+        checks.forEachIndexed { i, check ->
+            val rule = settings.rules().getValue(check)
+            set(i, item(if (rule.enabled()) Material.LIME_DYE else Material.GRAY_DYE, check.label,
+                if (rule.enabled()) "On" else "Off",
+                "When flagged: ${rule.action().label()}",
+                "Strikes for a flag: ${rule.strikes()}",
+                "",
+                "Left-click to turn ${if (rule.enabled()) "off" else "on"}",
+                "Right-click to change what it does",
+                colour = if (rule.enabled()) NamedTextColor.GREEN else NamedTextColor.GRAY))
+        }
+        set(22, item(Material.ARROW, "Back", "Click to go back"))
+    }
+
+    override fun click(slot: Int, type: ClickType) {
+        if (slot == 22) return MainMenu(plugin, viewer).open()
+        val check = checks.getOrNull(slot) ?: return
+        if (!can("sentinel.checks")) return
+        val rule = plugin.settings().rules().getValue(check)
+        if (type.isRightClick) {
+            val next = rule.action().next()
+            plugin.setOption(check.path + ".action", next.name.lowercase())
+            say("${check.label} will now: ${next.label()}.")
+        } else {
+            plugin.switchCheck(check, !rule.enabled())
+            say("${check.label} is now ${if (rule.enabled()) "off" else "on"}.")
+        }
+        redraw()
+    }
+}
+
+/** Stops items being taken out of menus and passes clicks on. */
+internal class MenuListener : Listener {
+
+    @EventHandler
+    fun onClick(event: InventoryClickEvent) {
+        val menu = event.inventory.getHolder(false) as? Menu ?: return
+        event.isCancelled = true
+        if (event.rawSlot in 0 until event.inventory.size) menu.click(event.rawSlot, event.click)
+    }
+
+    @EventHandler
+    fun onDrag(event: InventoryDragEvent) {
+        if (event.inventory.getHolder(false) is Menu) event.isCancelled = true
+    }
+}

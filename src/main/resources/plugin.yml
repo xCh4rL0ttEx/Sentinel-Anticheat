@@ -5,26 +5,30 @@ main: info.xcharlottex.sentinelanticheat.SentinelAnticheat
 api-version: "26.3"
 author: xCh4rL0ttEx
 website: https://github.com/xCh4rL0ttEx/Sentinel-Anticheat
-description: Anti-cheat for Minecraft Java. Alerts staff to suspicious players.
+description: Anti-cheat for Minecraft Java. Kicks or bans players caught cheating.
 libraries:
   - org.jetbrains.kotlin:kotlin-stdlib:${kotlin}
 commands:
   sentinel:
-    description: Staff commands
+    description: Opens the staff menu
     usage: |
+      /sentinel
       /sentinel flags <player>
       /sentinel kick <player> [reason]
       /sentinel check <check> <on|off>
       /sentinel reload
 permissions:
   sentinel.staff:
-    description: Get alerts and use /sentinel flags
+    description: Get alerts, open the staff menu and use /sentinel flags
     default: op
   sentinel.bypass:
     description: Never be checked
     default: false
   sentinel.kick:
     description: Use /sentinel kick
+    default: op
+  sentinel.ban:
+    description: Ban players from the staff menu
     default: op
   sentinel.checks:
     description: Use /sentinel check
