@@ -55,7 +55,8 @@ final class Replays implements Listener {
     record Mark(long t, UUID actor, String kind, String text, double x, double y, double z) {
     }
 
-    record Actor(UUID id, String name, boolean suspect, List<Frame> frames) {
+    /** A player or mob in the replay. type is the mob's entity type, or null for players. */
+    record Actor(UUID id, String name, boolean suspect, List<Frame> frames, String type) {
     }
 
     record Replay(String id, UUID player, String name, String check, String details, String world,
@@ -74,12 +75,16 @@ final class Replays implements Listener {
         final Deque<Frame> frames = new ArrayDeque<>();
         final Deque<Mark> marks = new ArrayDeque<>();
         String world;
+        String type;
+        String name;
     }
 
     private final SentinelAnticheat plugin;
     private final Gson gson = new Gson();
     private final Map<UUID, Track> tracks = new HashMap<>();
     private final Map<UUID, Long> lastCapture = new HashMap<>();
+    // mobs someone hit recently, recorded so replays show what was being attacked
+    private final Map<UUID, Long> watched = new HashMap<>();
     private final File folder;
 
     Replays(SentinelAnticheat plugin) {
@@ -108,9 +113,28 @@ final class Replays implements Listener {
             int flags = (player.isSneaking() ? 1 : 0) | (player.isSprinting() ? 2 : 0) | (player.isSwimming() ? 4 : 0)
                     | (player.isGliding() ? 8 : 0) | (Surroundings.onGround(player) ? 16 : 0);
             track.frames.addLast(new Frame(now, at.getX(), at.getY(), at.getZ(), at.getYaw(), at.getPitch(), flags));
-            while (!track.frames.isEmpty() && now - track.frames.peekFirst().t() > KEEP_MILLIS) track.frames.removeFirst();
-            while (!track.marks.isEmpty() && now - track.marks.peekFirst().t() > KEEP_MILLIS) track.marks.removeFirst();
+            trim(track, now);
         }
+        var it = watched.entrySet().iterator();
+        while (it.hasNext()) {
+            var entry = it.next();
+            Track track = tracks.get(entry.getKey());
+            if (now > entry.getValue()) {
+                it.remove();
+                tracks.remove(entry.getKey());
+                continue;
+            }
+            Entity entity = Bukkit.getEntity(entry.getKey());
+            if (entity == null || entity.isDead() || track == null) continue;
+            Location at = entity.getLocation();
+            track.frames.addLast(new Frame(now, at.getX(), at.getY(), at.getZ(), at.getYaw(), at.getPitch(), 0));
+            trim(track, now);
+        }
+    }
+
+    private static void trim(Track track, long now) {
+        while (!track.frames.isEmpty() && now - track.frames.peekFirst().t() > KEEP_MILLIS) track.frames.removeFirst();
+        while (!track.marks.isEmpty() && now - track.marks.peekFirst().t() > KEEP_MILLIS) track.marks.removeFirst();
     }
 
     private void mark(Player player, String kind, String text, Location at) {
@@ -129,9 +153,25 @@ final class Replays implements Listener {
     public void onHit(EntityDamageByEntityEvent event) {
         if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK || !(event.getDamager() instanceof Player player)) return;
         Entity target = event.getEntity();
+        if (!(target instanceof Player)) watch(target);
         double distance = player.getEyeLocation().distance(target.getLocation().add(0, target.getHeight() / 2, 0));
         mark(player, "hit", String.format(Locale.ROOT, "hit %s from %.1f blocks", target.getName(), distance),
                 target.getLocation().add(0, target.getHeight() / 2, 0));
+    }
+
+    private void watch(Entity target) {
+        if (!plugin.settings().replays().enabled()) return;
+        watched.put(target.getUniqueId(), System.currentTimeMillis() + KEEP_MILLIS);
+        Track track = tracks.computeIfAbsent(target.getUniqueId(), id -> new Track());
+        track.type = target.getType().name();
+        track.name = target.getName();
+        track.world = target.getWorld().getName();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onSwing(org.bukkit.event.player.PlayerAnimationEvent event) {
+        if (event.getAnimationType() != org.bukkit.event.player.PlayerAnimationType.ARM_SWING) return;
+        mark(event.getPlayer(), "swing", "", event.getPlayer().getLocation());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -165,15 +205,24 @@ final class Replays implements Listener {
         long end = own.frames.peekLast().t();
         List<Actor> actors = new ArrayList<>();
         List<Mark> marks = new ArrayList<>(own.marks);
-        actors.add(new Actor(player.getUniqueId(), player.getName(), true, new ArrayList<>(own.frames)));
+        actors.add(new Actor(player.getUniqueId(), player.getName(), true, new ArrayList<>(own.frames), null));
         for (Player other : player.getWorld().getPlayers()) {
             if (other == player || other.getLocation().distanceSquared(player.getLocation()) > NEARBY * NEARBY) continue;
             Track track = tracks.get(other.getUniqueId());
             if (track == null) continue;
             List<Frame> frames = track.frames.stream().filter(f -> f.t() >= start && f.t() <= end).toList();
             if (frames.isEmpty()) continue;
-            actors.add(new Actor(other.getUniqueId(), other.getName(), false, new ArrayList<>(frames)));
-            track.marks.stream().filter(m -> m.t() >= start && m.kind().equals("hit")).forEach(marks::add);
+            actors.add(new Actor(other.getUniqueId(), other.getName(), false, new ArrayList<>(frames), null));
+            track.marks.stream().filter(m -> m.t() >= start && (m.kind().equals("hit") || m.kind().equals("swing"))).forEach(marks::add);
+        }
+        for (UUID mob : watched.keySet()) {
+            Track track = tracks.get(mob);
+            if (track == null || !player.getWorld().getName().equals(track.world)) continue;
+            List<Frame> frames = track.frames.stream().filter(f -> f.t() >= start && f.t() <= end).toList();
+            if (frames.isEmpty()) continue;
+            Frame last = frames.get(frames.size() - 1);
+            if (player.getLocation().distanceSquared(new Location(player.getWorld(), last.x(), last.y(), last.z())) > NEARBY * NEARBY) continue;
+            actors.add(new Actor(mob, track.name, false, new ArrayList<>(frames), track.type));
         }
         marks.sort(Comparator.comparingLong(Mark::t));
         String id = FILE_TIME.format(Instant.ofEpochMilli(end)) + "~" + player.getName() + "~" + check.replace(' ', '_');

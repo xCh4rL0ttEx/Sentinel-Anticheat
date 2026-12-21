@@ -197,6 +197,7 @@ final class Lag implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
+        if (plugin.replayViewer().watching(event.getPlayer())) return;
         changed(event.getPlayer());
     }
 

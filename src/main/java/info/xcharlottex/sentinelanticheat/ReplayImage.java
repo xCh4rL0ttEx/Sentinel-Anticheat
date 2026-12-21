@@ -111,7 +111,7 @@ final class ReplayImage {
         g.drawString("Grid: " + every + " blocks", left, upper + size + 18);
 
         for (Replays.Actor actor : replay.actors()) {
-            if (actor.suspect()) continue;
+            if (actor.suspect() || actor.type() != null) continue;
             drawPath(g, actor.frames(), OTHER, 2, left, upper, midX, midZ, span, scale);
         }
         Replays.Actor suspect = replay.suspect();

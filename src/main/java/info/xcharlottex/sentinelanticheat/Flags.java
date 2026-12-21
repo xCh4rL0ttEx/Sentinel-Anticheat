@@ -32,6 +32,8 @@ final class Flags {
     /** One strike could just be lag, so it takes a few to make a flag. */
     void strike(Player player, Check check, String details) {
         if (!plugin.bedrock().checks(player, check)) return;
+        // staff watching a replay are moved around by the plugin itself
+        if (plugin.replayViewer().watching(player)) return;
         Settings.Rule rule = plugin.settings().rules().get(check);
         Key key = new Key(player.getUniqueId(), check);
         long now = System.currentTimeMillis();
