@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.15.0)**
+**Working now (version 0.16.0)**
 
 **31 checks**
 
@@ -64,6 +64,13 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 </details>
 
+**Lag compensation**
+
+- **Real ping:** times small ping packets to measure each player's actual delay
+- **Waits for knockback to arrive:** movement checks wait until the player's game has received knockback or a teleport, instead of guessing
+- **Reach rewind:** reach is measured against where the target was on the attacker's screen, not where the server has it now
+- **Lag spikes:** when a connection freezes, checks pause until it recovers, so the catch-up isn't mistaken for cheating
+
 **Punishments**
 
 - **Kicks and bans by severity:** each check alerts, kicks or bans depending on how sure it can be, and repeat offenders are banned
@@ -92,7 +99,7 @@ It looks at what players do in the world. It can't see inside someone's client, 
 
 1. A player joins or plays on your server.
 2. The checks watch for things a normal player can't do.
-3. Each suspicious action is a strike. Enough strikes in a short time make a flag, so one lag spike isn't enough.
+3. Each suspicious action is a strike. Enough strikes in a short time make a flag, so one lag spike isn't enough. Lag compensation also allows for each player's real delay (see below).
 4. Staff are alerted in chat and the flag is saved.
 5. What happens next depends on the check:
 
@@ -106,6 +113,23 @@ It looks at what players do in the world. It can't see inside someone's client, 
 7. When Sentinel-AC bans someone by itself, it sends a report to Sentinel-Database (see [Sentinel-Database](#sentinel-database) below).
 
 You can change what each check does in the staff menu or in `config.yml`, or turn punishments off so flags are only alerts. Staff are never punished unless you turn that on.
+
+### Lag compensation
+
+Players with high ping or a shaky connection can look like they're cheating. Sentinel-AC deals with this by sending each player a tiny ping packet a few times a second and timing the reply.
+
+- **Knockback, teleports and effects:** after any of these, the movement checks wait until the player's game confirms it has received the change, then give it a moment to settle. A player on 30ms ping gets checked again almost straight away, and a player on 400ms isn't flagged for moving the old way. The Velocity check only starts measuring once the knockback has really arrived.
+- **Reach:** the plugin remembers where every player was over the last second and a half. When someone hits a player, reach is measured against where that player was on the attacker's screen, based on the attacker's real delay.
+- **Lag spikes:** if a player stops answering, their connection has frozen. Checks pause, and stay paused for a second after it recovers, so the burst of catch-up movement isn't flagged as Timer or Speed.
+- **Can't be abused:** a cheat that ignores the pings only gets a few seconds of leeway before the checks run anyway.
+
+The console says which mode it's in when the first player joins:
+
+```
+Lag compensation is on, using ping packets.
+```
+
+If the server won't allow ping packets, it says `using ping estimates` instead, and works from Minecraft's own ping number.
 
 ### Kick and ban screens
 
@@ -281,6 +305,7 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 - To test punishments on yourself, right-click **Punishments** in `/sentinel` so staff can be punished too. Remember that test bans are reported to Sentinel-Database as well.
 - If the console says it couldn't reach Sentinel-Database, check the server can make outgoing connections to `sentinel-database.org`. It tries again on the next restart or reload.
 - Some hosts have no fonts installed and can't draw pictures. The detection log is sent as text instead.
+- The ping shown in the staff menu and in detection logs is the measured one, so it can differ a little from the tab list.
 
 ### Building it
 
