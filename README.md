@@ -16,7 +16,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.8.0)**
+**Working now (version 0.9.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
@@ -34,6 +34,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 - **Auto clicker:** flags players who attack too many times in a second
 - **Invalid movement:** flags players Paper kicks for impossible movement, which hack clients often cause
 - **Kicks and bans:** each check kicks or bans by itself depending on how serious it is, and repeat offenders are banned
+- **Discord alerts:** flags, kicks and bans can be sent to a Discord channel through a webhook
 - **Staff menu:** `/sentinel` opens a menu to manage players, checks and punishments, no commands needed
 - **Staff alerts:** staff get a chat message whenever a player is flagged, kicked or banned
 - **Saved flags:** each player's flags are kept after they leave
@@ -103,8 +104,19 @@ Staff type `/sentinel` to open a menu:
 - **Checks:** left-click a check to turn it on or off, right-click to change what it does (alert, kick or ban)
 - **Punishments:** turn automatic kicks and bans on or off
 - **Reload config:** load changes made to `config.yml`
+- **Discord alerts:** turn them on or off, or right-click to send a test message
 
 Every change made in the menu is saved to `config.yml`.
+
+### Discord alerts
+
+Sentinel-AC can post flags, kicks and bans in a Discord channel, with the player's head next to each one.
+
+1. In Discord, open the channel's settings, then **Integrations**, **Webhooks**, **New Webhook**, and **Copy Webhook URL**.
+2. In `config.yml`, paste it into `discord.webhook-url` and set `discord.enabled` to `true`.
+3. Run `/sentinel reload`, then open `/sentinel` and right-click **Discord alerts** to send a test message.
+
+You can choose which of flags, kicks and bans get sent, and change the name and picture the messages come from. Keep the webhook URL private, because anyone with it can post in that channel.
 
 ### Commands
 
@@ -135,6 +147,8 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `punishments.ban-length` | How long bans last, like `30m`, `12h`, `7d`, `2w` or `forever` |
 | `punishments.punish-staff` | Whether staff can be kicked or banned too |
 | `punishments.kick-message` and `punishments.ban-message` | What the player sees. `{check}` becomes the check's name |
+| `discord.enabled` and `discord.webhook-url` | Sends alerts to a Discord channel |
+| `discord.flags`, `discord.kicks`, `discord.bans` | Which alerts get sent to Discord |
 
 ### Good to know
 

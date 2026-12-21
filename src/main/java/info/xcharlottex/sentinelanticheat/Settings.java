@@ -31,7 +31,8 @@ record Settings(
         double noSlowMultiplier,
         int maxPlacePerSecond,
         int maxCps,
-        Punishments.Rules punishments) {
+        Punishments.Rules punishments,
+        Discord.Options discord) {
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
 
@@ -80,7 +81,16 @@ record Settings(
                         Punishments.length(config.getString("punishments.ban-length")),
                         config.getBoolean("punishments.punish-staff"),
                         config.getString("punishments.kick-message", "Kicked for suspicious activity ({check})."),
-                        config.getString("punishments.ban-message", "Banned for suspicious activity ({check}).")));
+                        config.getString("punishments.ban-message", "Banned for suspicious activity ({check}).")),
+                new Discord.Options(
+                        config.getBoolean("discord.enabled"),
+                        config.getString("discord.webhook-url", ""),
+                        config.getBoolean("discord.flags", true),
+                        config.getBoolean("discord.kicks", true),
+                        config.getBoolean("discord.bans", true),
+                        config.getString("discord.username", "Sentinel-AC"),
+                        config.getString("discord.avatar-url", ""),
+                        config.getBoolean("discord.player-heads", true)));
     }
 
     boolean on(Check check) {

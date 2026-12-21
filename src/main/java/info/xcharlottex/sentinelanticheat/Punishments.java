@@ -121,6 +121,7 @@ final class Punishments {
         String message = plugin.settings().punishments().kickMessage().replace("{check}", reason);
         player.kick(Component.textOfChildren(plugin.settings().tag(), Component.newline(), Component.text(message)));
         tellStaff(name, "was kicked by " + by + ".");
+        plugin.discord().kick(name, id, by);
         return true;
     }
 
@@ -137,6 +138,7 @@ final class Punishments {
         }
         String forHow = rules.banLength() == null ? "forever" : "for " + describe(rules.banLength());
         tellStaff(name, "was banned " + forHow + " by " + by + ".");
+        plugin.discord().ban(name, id, by, forHow);
     }
 
     void forget(UUID id) {

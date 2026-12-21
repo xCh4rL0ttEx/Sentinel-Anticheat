@@ -162,3 +162,20 @@ punishments:
   # {check} becomes the check's name
   kick-message: "Kicked for suspicious activity ({check}). Keep it fair."
   ban-message: "Banned for suspicious activity ({check}). If this is wrong, contact the staff team."
+
+# Send alerts to a Discord channel.
+# In Discord: Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL.
+# Paste it below, set enabled to true, then /sentinel reload.
+# Keep the URL private, anyone with it can post in that channel.
+discord:
+  enabled: false
+  webhook-url: ""
+  # What gets sent
+  flags: true
+  kicks: true
+  bans: true
+  # The name and picture the messages come from. Leave avatar-url blank to use the webhook's own
+  username: "Sentinel-AC"
+  avatar-url: ""
+  # Show the player's head next to each alert
+  player-heads: true

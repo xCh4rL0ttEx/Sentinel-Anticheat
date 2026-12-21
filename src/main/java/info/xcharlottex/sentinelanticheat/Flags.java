@@ -73,6 +73,7 @@ final class Flags {
             if (plugin.isStaff(online)) plugin.tell(online, message);
         }
         plugin.getLogger().warning(player.getName() + " flagged for " + check.label + end);
+        plugin.discord().flag(player.getName(), player.getUniqueId(), check.label, details, total);
     }
 
     /** Wipes a player's saved flags. */

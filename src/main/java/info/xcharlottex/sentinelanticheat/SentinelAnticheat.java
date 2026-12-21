@@ -22,12 +22,14 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     private Settings settings;
     private Flags flags;
     private Punishments punishments;
+    private Discord discord;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         load();
         getServer().getPluginManager().registerEvents(this, this);
+        discord = new Discord(this);
         punishments = new Punishments(this);
         flags = new Flags(this, punishments);
         MovementChecks movement = new MovementChecks(this, flags);
@@ -56,6 +58,15 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
 
     Punishments punishments() {
         return punishments;
+    }
+
+    Discord discord() {
+        return discord;
+    }
+
+    @Override
+    public void onDisable() {
+        if (discord != null) discord.shutdown();
     }
 
     /** Changes one setting in config.yml and reloads. */

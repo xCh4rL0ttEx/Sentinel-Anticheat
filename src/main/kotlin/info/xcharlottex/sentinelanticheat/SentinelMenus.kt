@@ -88,6 +88,12 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
             "Ban length: ${Punishments.describe(rules.banLength())}",
             "", "Click to turn ${if (rules.enabled()) "off" else "on"}", glow = rules.enabled()))
         set(22, item(Material.REPEATER, "Reload config", "Load changes made to config.yml.", "", "Click to reload"))
+        val discord = settings.discord()
+        val hasUrl = Discord.validUrl(discord.webhookUrl())
+        set(24, if (!hasUrl) item(Material.BELL, "Discord alerts", "No webhook set yet.", "Add discord.webhook-url to", "config.yml, then reload.")
+        else item(Material.BELL, "Discord alerts",
+            "Sending to Discord: ${if (discord.enabled()) "on" else "off"}",
+            "", "Left-click to turn ${if (discord.enabled()) "off" else "on"}", "Right-click to send a test", glow = discord.enabled()))
     }
 
     override fun click(slot: Int, type: ClickType) {
@@ -99,6 +105,18 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
                 plugin.setOption("punishments.enabled", on)
                 say("Automatic punishments are now ${if (on) "on" else "off"}.")
                 redraw()
+            }
+            24 -> if (can("sentinel.reload")) {
+                if (!Discord.validUrl(plugin.settings().discord().webhookUrl())) return
+                if (type.isRightClick) {
+                    plugin.discord().test(viewer.name)
+                    say("Sent a test message to Discord.")
+                } else {
+                    val on = !plugin.settings().discord().enabled()
+                    plugin.setOption("discord.enabled", on)
+                    say("Discord alerts are now ${if (on) "on" else "off"}.")
+                    redraw()
+                }
             }
             22 -> if (can("sentinel.reload")) {
                 plugin.load()
