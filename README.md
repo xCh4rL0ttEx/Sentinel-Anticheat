@@ -162,7 +162,7 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `punishments.ban-at` and `punishments.window-minutes` | How many flags from any checks, within how many minutes, get a ban. 0 turns this off |
 | `punishments.ban-length` | How long bans last, like `30m`, `12h`, `7d`, `2w` or `forever` |
 | `punishments.punish-staff` | Whether staff can be kicked or banned too |
-| `punishments.kick-message` and `punishments.ban-message` | What the player sees. `{check}` becomes the check's name |
+| `punishments.kick-message` and `punishments.ban-message` | The last line of the coloured kick and ban screens, under the title, reason and ban end time. Supports colours like `<gray>` or `<#577BFF>`, and `{check}` becomes the check's name |
 | `discord.enabled` and `discord.webhook-url` | Sends alerts to a Discord channel |
 | `discord.flags`, `discord.kicks`, `discord.bans` | Which alerts get sent to Discord |
 

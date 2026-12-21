@@ -76,7 +76,7 @@ internal class SentinelCommand(private val plugin: SentinelAnticheat) : TabExecu
             return true
         }
         val why = reason.ifBlank { "Kicked by staff" }
-        player.kick(Component.textOfChildren(plugin.settings().tag(), Component.newline(), text(why)))
+        player.kick(plugin.punishments().screen(false, why, null))
 
         val message = Component.textOfChildren(bold(player.name), text(" was kicked by ${sender.name} ($why)."))
         Bukkit.getOnlinePlayers().filter { it != sender && plugin.isStaff(it) }.forEach { plugin.tell(it, message) }

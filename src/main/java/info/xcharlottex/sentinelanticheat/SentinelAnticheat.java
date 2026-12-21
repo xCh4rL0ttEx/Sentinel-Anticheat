@@ -2,13 +2,18 @@ package info.xcharlottex.sentinelanticheat;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import io.papermc.paper.ban.BanListType;
+import org.bukkit.BanEntry;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.ban.ProfileBanList;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.profile.PlayerProfile;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -96,6 +101,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         reloadConfig();
         // adds settings from newer versions to an older config.yml
         getConfig().options().copyDefaults(true);
+        updateOldMessages();
         saveConfig();
         settings = Settings.from(getConfig());
     }
@@ -133,5 +139,24 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         Player player = event.getPlayer();
         if (!settings.on(Check.INVALID_MOVEMENT) || canBypass(player)) return;
         flags.strike(player, Check.INVALID_MOVEMENT, "kicked by the server for impossible movement, likely a hack client");
+    }
+
+    // the old plain messages had the reason in them, the new screen shows it on its own line
+    private void updateOldMessages() {
+        if ("Kicked for suspicious activity ({check}). Keep it fair.".equals(getConfig().getString("punishments.kick-message"))) {
+            getConfig().set("punishments.kick-message", getConfig().getDefaults().getString("punishments.kick-message"));
+        }
+        if ("Banned for suspicious activity ({check}). If this is wrong, contact the staff team.".equals(getConfig().getString("punishments.ban-message"))) {
+            getConfig().set("punishments.ban-message", getConfig().getDefaults().getString("punishments.ban-message"));
+        }
+    }
+
+    @EventHandler
+    public void onJoinAttempt(AsyncPlayerPreLoginEvent event) {
+        ProfileBanList bans = Bukkit.getBanList(BanListType.PROFILE);
+        BanEntry<PlayerProfile> entry = bans.getBanEntry(event.getPlayerProfile());
+        if (entry == null || !Punishments.SOURCE.equals(entry.getSource())) return;
+        if (entry.getExpiration() != null && entry.getExpiration().before(new java.util.Date())) return;
+        event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, punishments.joinScreen(entry));
     }
 }

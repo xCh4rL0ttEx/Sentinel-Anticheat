@@ -1,12 +1,23 @@
 package info.xcharlottex.sentinelanticheat;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.BanEntry;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerKickEvent;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -104,13 +115,13 @@ final class Punishments {
         if (action == Action.ALERT) return;
         if (action == Action.BAN) recent.clear(id);
 
-        String why = rules.banAt() > 0 && count >= rules.banAt()
-                ? count + " flags in " + describe(Duration.ofMillis(rules.windowMillis()))
-                : check.label;
+        boolean repeat = rules.banAt() > 0 && count >= rules.banAt();
+        String why = repeat ? count + " flags in " + describe(Duration.ofMillis(rules.windowMillis())) : check.label;
+        String reason = repeat ? "Repeated cheating (" + count + " flags)" : check.label;
         // wait a tick so it doesn't happen in the middle of a check
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (action == Action.KICK) kick(id, name, check.label, "Sentinel-AC (" + why + ")");
-            else ban(id, name, check.label, "Sentinel-AC (" + why + ")");
+            if (action == Action.KICK) kick(id, name, reason, "Sentinel-AC (" + why + ")");
+            else ban(id, name, reason, "Sentinel-AC (" + why + ")");
         });
     }
 
@@ -118,8 +129,7 @@ final class Punishments {
     boolean kick(UUID id, String name, String reason, String by) {
         Player player = Bukkit.getPlayer(id);
         if (player == null) return false;
-        String message = plugin.settings().punishments().kickMessage().replace("{check}", reason);
-        player.kick(Component.textOfChildren(plugin.settings().tag(), Component.newline(), Component.text(message)));
+        player.kick(screen(false, reason, null), PlayerKickEvent.Cause.KICK_COMMAND);
         tellStaff(name, "was kicked by " + by + ".");
         plugin.discord().kick(name, id, by);
         return true;
@@ -128,17 +138,58 @@ final class Punishments {
     /** Bans a player now, online or not, for the configured length. */
     void ban(UUID id, String name, String reason, String by) {
         Rules rules = plugin.settings().punishments();
-        String message = "[Sentinel-AC] " + rules.banMessage().replace("{check}", reason);
+        // the ban list keeps a plain reason, players see the coloured screen
+        String saved = REASON_PREFIX + reason;
         Player player = Bukkit.getPlayer(id);
         if (player != null) {
-            player.ban(message, rules.banLength(), "Sentinel-AC", true);
+            player.ban(saved, rules.banLength(), SOURCE, false);
+            Date ends = rules.banLength() == null ? null : Date.from(Instant.now().plus(rules.banLength()));
+            player.kick(screen(true, reason, ends), PlayerKickEvent.Cause.BANNED);
         } else {
             OfflinePlayer offline = Bukkit.getOfflinePlayer(id);
-            offline.ban(message, rules.banLength(), "Sentinel-AC");
+            offline.ban(saved, rules.banLength(), SOURCE);
         }
         String forHow = rules.banLength() == null ? "forever" : "for " + describe(rules.banLength());
         tellStaff(name, "was banned " + forHow + " by " + by + ".");
         plugin.discord().ban(name, id, by, forHow);
+    }
+
+    static final String SOURCE = "Sentinel-AC";
+    static final String REASON_PREFIX = "Sentinel-AC: ";
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm z", Locale.UK);
+
+    /** The kick or ban screen. ends is null for kicks and bans that never end. */
+    Component screen(boolean ban, String reason, Date ends) {
+        Rules rules = plugin.settings().punishments();
+        List<Component> lines = new ArrayList<>();
+        lines.add(plugin.settings().tag());
+        lines.add(Component.empty());
+        lines.add(Component.text(ban ? "You have been banned" : "You have been kicked",
+                ban ? NamedTextColor.RED : NamedTextColor.GOLD, TextDecoration.BOLD));
+        lines.add(Component.empty());
+        lines.add(Component.textOfChildren(Component.text("Reason: ", NamedTextColor.GRAY),
+                Component.text(reason, NamedTextColor.WHITE)));
+        if (ban) {
+            lines.add(ends == null
+                    ? Component.textOfChildren(Component.text("Length: ", NamedTextColor.GRAY), Component.text("Forever", NamedTextColor.RED))
+                    : Component.textOfChildren(Component.text("Ends: ", NamedTextColor.GRAY),
+                            Component.text(WHEN.format(ends.toInstant().atZone(ZoneId.systemDefault())), NamedTextColor.WHITE)));
+        }
+        String message = (ban ? rules.banMessage() : rules.kickMessage()).replace("{check}", reason);
+        if (!message.isBlank()) {
+            lines.add(Component.empty());
+            lines.add(MiniMessage.miniMessage().deserialize(message).colorIfAbsent(NamedTextColor.GRAY));
+        }
+        return Component.join(JoinConfiguration.newlines(), lines);
+    }
+
+    /** Shows the coloured ban screen to banned players trying to join, instead of the plain one. */
+    Component joinScreen(BanEntry<?> entry) {
+        String reason = entry.getReason() == null ? "Cheating" : entry.getReason();
+        if (reason.startsWith(REASON_PREFIX)) reason = reason.substring(REASON_PREFIX.length());
+        // bans from older versions saved the whole message
+        if (reason.startsWith("[Sentinel-AC] ")) reason = reason.substring("[Sentinel-AC] ".length());
+        return screen(true, reason, entry.getExpiration());
     }
 
     void forget(UUID id) {

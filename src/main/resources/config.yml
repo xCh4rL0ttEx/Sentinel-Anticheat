@@ -294,9 +294,10 @@ punishments:
   ban-length: 7d
   # Staff (operators or the staff tag) can be punished too
   punish-staff: false
-  # {check} becomes the check's name
-  kick-message: "Kicked for suspicious activity ({check}). Keep it fair."
-  ban-message: "Banned for suspicious activity ({check}). If this is wrong, contact the staff team."
+  # The last line of the kick and ban screens. The title, reason and ban end time are added above it.
+  # Colours look like <gray>, <white>, <#577BFF> or <bold>. {check} becomes the check's name.
+  kick-message: "<gray>Play fair and you're welcome back."
+  ban-message: "<gray>If you think this is a mistake, contact the <#577BFF>staff team</#577BFF>."
 
 # Send alerts to a Discord channel.
 # In Discord: Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL.

@@ -227,12 +227,12 @@ internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val
             }
             12 -> if (can("sentinel.kick")) {
                 viewer.closeInventory()
-                plugin.punishments().kick(player.uniqueId, player.name, "kicked by staff", by)
+                plugin.punishments().kick(player.uniqueId, player.name, "Kicked by staff ($by)", by)
             }
             14 -> if (can("sentinel.ban")) {
                 if (System.currentTimeMillis() - confirmBan < CONFIRM_MILLIS) {
                     viewer.closeInventory()
-                    plugin.punishments().ban(player.uniqueId, player.name, "banned by staff", by)
+                    plugin.punishments().ban(player.uniqueId, player.name, "Banned by staff ($by)", by)
                 } else {
                     confirmBan = System.currentTimeMillis()
                     redraw()
