@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.21.0)**
+**Working now (version 0.22.0)**
 
 **31 checks**
 
@@ -92,7 +92,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 **Staff tools**
 
 - **Staff menu:** `/sentinel` opens a menu to manage players, checks and punishments, no commands needed
-- **Replays:** the 30 seconds before every flag are saved, and staff can watch them in the world with ghost figures
+- **Replays:** the 30 seconds before every flag are saved, and staff can watch them in first person, through the player's own eyes
 - **Freeze and spectate:** lock a suspect in place, or watch them invisibly, from their page in the menu
 - **Verbose mode:** see every single detection for one player live in chat, handy for testing
 - **Update checker:** staff are told when a newer version is on GitHub
@@ -315,13 +315,15 @@ Every change made in the menu is saved to `config.yml`.
 
 ### Replays
 
-Sentinel-AC keeps the last 30 seconds of every player's movement, hits, block breaks and placements. Whenever someone is flagged, that's saved as a replay (one every 20 seconds per player at most).
+Sentinel-AC keeps the last 30 seconds of every player's movement, where they were looking, their swings and hits, block breaks and placements, plus any mobs they attacked. Whenever someone is flagged, that's saved as a replay (one every 20 seconds per player at most).
 
 Open `/sentinel` and click **Replays**, or open a player and click **Replays** to see just theirs. Click one to watch it:
 
-- You're put in spectator mode at the spot it happened, and the player and anyone nearby show up as figures only you can see. The reported player is in red.
-- Their path over the last two seconds is drawn behind them, hits show as sparks with a line from them to what they hit, and every detection and flag appears in chat at the moment it happened.
-- Clickable buttons in chat let you play or pause, restart, slow down, speed up or stop. When you stop (or run `/sentinel back`), you go back to where you were.
+- **First person:** the camera follows the reported player's eyes, looking exactly where they looked, every tick. You see what they saw, including when they swing and hit.
+- **Free camera:** fly around and watch from anywhere. The reported player shows as a figure with their own skin and a red name.
+- Other players nearby, and any mobs they hit, show up as figures only you can see. Every detection and flag appears in chat at the moment it happened.
+- **Hotbar controls:** right-click the items in your hotbar to restart, slow down, play or pause, speed up (x0.25 to x4), switch camera, or stop.
+- While you watch, other players can't see you, nothing can hurt you, and your inventory and game mode are saved. You get them back when you stop, even if the server restarts mid-replay.
 
 Replays are kept for 7 days, up to 200 of them. Shift + right-click one in the menu to delete it.
 
