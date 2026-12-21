@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.20.1)**
+**Working now (version 0.21.0)**
 
 **31 checks**
 
