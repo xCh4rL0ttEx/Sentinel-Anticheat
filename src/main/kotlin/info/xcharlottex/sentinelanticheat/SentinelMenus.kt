@@ -80,15 +80,21 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
         val online = Bukkit.getOnlinePlayers().size
         set(4, item(Material.SHIELD, "Sentinel-AC ${plugin.pluginMeta.version}",
             "Checks on: ${settings.running().size} of ${Check.entries.size}", "Players online: $online", colour = BLUE))
-        set(11, item(Material.PLAYER_HEAD, "Players", "See who's online and their flags.", "Kick, ban, teleport or clear flags.", "", "Click to open"))
-        set(13, item(Material.COMPARATOR, "Checks", "Turn checks on or off, and pick", "what each one does when it flags.", "", "Click to open"))
-        set(15, item(if (rules.enabled()) Material.IRON_SWORD else Material.WOODEN_SWORD, "Punishments",
+        set(10, item(Material.PLAYER_HEAD, "Players", "See who's online and their flags.", "Kick, ban, teleport or clear flags.", "", "Click to open"))
+        set(12, item(Material.COMPARATOR, "Checks", "Turn checks on or off, and pick", "what each one does when it flags.", "", "Click to open"))
+        set(14, item(if (rules.enabled()) Material.IRON_SWORD else Material.WOODEN_SWORD, "Punishments",
             "Automatic kicks and bans: ${if (rules.enabled()) "on" else "off"}",
             "Ban after ${rules.banAt()} flags in ${Punishments.describe(java.time.Duration.ofMillis(rules.windowMillis()))}",
             "Ban length: ${Punishments.describe(rules.banLength())}",
             "Punish staff too: ${if (rules.punishStaff()) "yes" else "no"}",
             "", "Left-click to turn ${if (rules.enabled()) "off" else "on"}",
             "Right-click to ${if (rules.punishStaff()) "stop punishing" else "also punish"} staff", glow = rules.enabled()))
+        val xray = plugin.antiXray().worlds()
+        val xrayOn = xray.isNotEmpty() && xray.all { it.now != AntiXray.Mode.OFF }
+        set(16, item(Material.DIAMOND_ORE, "Anti-Xray",
+            "Hides ores from x-ray clients: ${if (xrayOn) "on" else if (xray.any { it.now != AntiXray.Mode.OFF }) "some worlds" else "off"}",
+            *(if (plugin.antiXray().restartNeeded()) arrayOf("Restart the server to apply changes") else emptyArray()),
+            "", "Click to open", glow = xrayOn))
         val database = settings.database()
         set(20, item(Material.ENDER_EYE, "Sentinel-Database",
             if (!database.hasKey()) "Not signed up yet, it does this by itself" else "Connected: ${if (database.enabled()) "on" else "off"}",
@@ -106,9 +112,10 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
 
     override fun click(slot: Int, type: ClickType) {
         when (slot) {
-            11 -> PlayersMenu(plugin, viewer, 0).open()
-            13 -> ChecksMenu(plugin, viewer).open()
-            15 -> if (can("sentinel.checks")) {
+            10 -> PlayersMenu(plugin, viewer, 0).open()
+            12 -> ChecksMenu(plugin, viewer).open()
+            16 -> AntiXrayMenu(plugin, viewer).open()
+            14 -> if (can("sentinel.checks")) {
                 if (type.isRightClick) {
                     val staff = !plugin.settings().punishments().punishStaff()
                     plugin.setOption("punishments.punish-staff", staff)
@@ -323,5 +330,55 @@ internal class MenuListener : Listener {
     @EventHandler
     fun onDrag(event: InventoryDragEvent) {
         if (event.inventory.getHolder(false) is Menu) event.isCancelled = true
+    }
+}
+
+/** Turns Paper's anti-xray on or off for every Overworld and Nether world. */
+internal class AntiXrayMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin, viewer, 4, "Anti-Xray") {
+
+    override fun fill() {
+        val antiXray = plugin.antiXray()
+        val worlds = antiXray.worlds()
+        val next = worlds.map { it.next }.distinct().singleOrNull()
+        set(4, item(Material.SPYGLASS, "Anti-Xray",
+            "Hides ores in chunks before they're sent,",
+            "so x-ray clients can't see them through stone.",
+            "This is Paper's own anti-xray, Sentinel-AC",
+            "just sets it up for you.",
+            "",
+            *worlds.map { w ->
+                val change = if (w.now != w.next) " (${w.next.label} after restart)" else ""
+                "${w.name} (${AntiXray.describe(w.environment)}): ${w.now.label}$change"
+            }.toTypedArray(),
+            colour = BLUE))
+        set(11, item(Material.BARRIER, "Off", "Players get every block as it is.", "",
+            if (next == AntiXray.Mode.OFF) "Selected" else "Click to choose", glow = next == AntiXray.Mode.OFF))
+        set(13, item(Material.STONE, "Hide ores", "Ores out of sight look like stone.", "Lightest on the server.", "",
+            if (next == AntiXray.Mode.HIDE) "Selected" else "Click to choose", glow = next == AntiXray.Mode.HIDE))
+        set(15, item(Material.DIAMOND_ORE, "Fake ores", "Fills hidden areas with fake ores,", "so x-ray shows a mess.",
+            "Strongest, a little more work for the server.", "",
+            if (next == AntiXray.Mode.FAKE) "Selected" else "Click to choose", glow = next == AntiXray.Mode.FAKE))
+        if (antiXray.restartNeeded()) {
+            set(22, item(Material.CLOCK, "Restart needed", "Paper only loads anti-xray on start.", "Restart the server to apply the change.", colour = NamedTextColor.GOLD))
+        }
+        set(31, item(Material.ARROW, "Back", "Click to go back"))
+    }
+
+    override fun click(slot: Int, type: ClickType) {
+        val mode = when (slot) {
+            31 -> return MainMenu(plugin, viewer).open()
+            11 -> AntiXray.Mode.OFF
+            13 -> AntiXray.Mode.HIDE
+            15 -> AntiXray.Mode.FAKE
+            else -> return
+        }
+        if (!can("sentinel.reload")) return
+        if (plugin.antiXray().set(mode)) {
+            say(if (plugin.antiXray().restartNeeded()) "Anti-xray set to ${mode.label.lowercase()}. Restart the server to apply it."
+                else "Anti-xray is set to ${mode.label.lowercase()}.")
+        } else {
+            say("Couldn't save the anti-xray settings. Check the console.")
+        }
+        redraw()
     }
 }

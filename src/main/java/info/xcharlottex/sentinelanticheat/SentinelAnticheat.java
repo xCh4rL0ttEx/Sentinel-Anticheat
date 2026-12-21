@@ -31,6 +31,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     private Evidence evidence;
     private Lag lag;
     private Bedrock bedrock;
+    private AntiXray antiXray;
 
     @Override
     public void onEnable() {
@@ -43,6 +44,8 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         bedrock = new Bedrock(this);
         getServer().getPluginManager().registerEvents(bedrock, this);
         bedrock.start();
+        antiXray = new AntiXray(this);
+        antiXray.start();
         lag = new Lag(this);
         getServer().getPluginManager().registerEvents(lag, this);
         lag.start();
@@ -98,6 +101,10 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
 
     Bedrock bedrock() {
         return bedrock;
+    }
+
+    AntiXray antiXray() {
+        return antiXray;
     }
 
     /** Drops a player's detection log if they stay away for 10 minutes. */
