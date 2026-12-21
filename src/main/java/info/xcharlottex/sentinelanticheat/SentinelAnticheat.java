@@ -30,6 +30,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     private Database database;
     private Evidence evidence;
     private Lag lag;
+    private Bedrock bedrock;
 
     @Override
     public void onEnable() {
@@ -39,6 +40,9 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         discord = new Discord(this);
         database = new Database(this);
         evidence = new Evidence(this);
+        bedrock = new Bedrock(this);
+        getServer().getPluginManager().registerEvents(bedrock, this);
+        bedrock.start();
         lag = new Lag(this);
         getServer().getPluginManager().registerEvents(lag, this);
         lag.start();
@@ -90,6 +94,10 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
 
     Lag lag() {
         return lag;
+    }
+
+    Bedrock bedrock() {
+        return bedrock;
     }
 
     /** Drops a player's detection log if they stay away for 10 minutes. */

@@ -78,7 +78,8 @@ final class EvidenceImage {
             g.setColor(TEXT);
             g.drawString("Banned for " + header.banLength() + " after the " + header.check() + " check ("
                     + header.flags() + " flag" + (header.flags() == 1 ? "" : "s") + " in the punishment window)", PAD + 8, PAD + 100);
-            g.drawString("Client brand: " + proof.clientBrand() + "     Ping at ban: " + proof.ping() + "ms     Server TPS: "
+            String client = proof.bedrock() == null ? proof.clientBrand() : proof.clientBrand() + " (" + proof.bedrock().describe() + ")";
+            g.drawString("Client brand: " + client + "     Ping at ban: " + proof.ping() + "ms     Server TPS: "
                     + proof.tps(), PAD + 8, PAD + 128);
             g.setColor(MUTED);
             g.drawString("All-time flags on this server: " + totals(proof.totals()), PAD + 8, PAD + 156);

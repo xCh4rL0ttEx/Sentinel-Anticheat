@@ -36,7 +36,7 @@ class DatabaseTest {
     @Test
     void proofGoesInTheReport() {
         var entry = new Evidence.Entry(0, Check.REACH, "4.80 blocks", true, 40, 20.0, "world", "survival");
-        var proof = new Evidence.Snapshot(List.of(entry), "fabric", 40, 20.0, java.util.Map.of(Check.REACH, 3));
+        var proof = new Evidence.Snapshot(List.of(entry), "fabric", 40, 20.0, java.util.Map.of(Check.REACH, 3), null);
         var body = new com.google.gson.JsonObject();
         Database.addProof(body, proof);
         assertEquals("fabric", body.get("client_brand").getAsString());
@@ -45,6 +45,19 @@ class DatabaseTest {
         assertEquals("4.80 blocks", row.get("details").getAsString());
         assertTrue(row.get("flag").getAsBoolean());
         assertFalse(row.has("x"));
+        assertFalse(body.has("edition"));
+    }
+
+    @Test
+    void bedrockPlayersAreMarked() {
+        var info = new Bedrock.Info("Steve Gamer", "2535400000000000", "Android", "TOUCH");
+        var proof = new Evidence.Snapshot(List.of(), "Geyser", 80, 20.0, java.util.Map.of(), info);
+        var body = new com.google.gson.JsonObject();
+        Database.addProof(body, proof);
+        assertEquals("bedrock", body.get("edition").getAsString());
+        assertEquals("Steve Gamer", body.get("gamertag").getAsString());
+        assertEquals("2535400000000000", body.get("xuid").getAsString());
+        assertEquals("Bedrock, Android, Touch", info.describe());
     }
 
     @Test

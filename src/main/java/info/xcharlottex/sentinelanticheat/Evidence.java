@@ -23,7 +23,8 @@ final class Evidence {
     }
 
     /** Everything sent with a report. */
-    record Snapshot(List<Entry> entries, String clientBrand, int ping, double tps, Map<Check, Integer> totals) {
+    record Snapshot(List<Entry> entries, String clientBrand, int ping, double tps, Map<Check, Integer> totals,
+                    Bedrock.Info bedrock) {
     }
 
     private final SentinelAnticheat plugin;
@@ -52,7 +53,8 @@ final class Evidence {
             if (total > 0) totals.put(check, total);
         }
         String brand = player.getClientBrandName();
-        return new Snapshot(recent, brand == null ? "unknown" : brand, (int) plugin.lag().ping(player), tps(), totals);
+        return new Snapshot(recent, brand == null ? "unknown" : brand, (int) plugin.lag().ping(player), tps(), totals,
+                plugin.bedrock().info(player));
     }
 
     List<Entry> recent(UUID id) {

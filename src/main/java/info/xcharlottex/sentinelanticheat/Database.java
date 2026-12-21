@@ -137,6 +137,9 @@ final class Database {
         JsonObject body = base("lookup");
         body.addProperty("name", name);
         body.addProperty("uuid", id.toString());
+        Player online = Bukkit.getPlayer(id);
+        Bedrock.Info info = online == null ? null : plugin.bedrock().info(online);
+        if (info != null) addBedrock(body, info);
         post(options, body).thenAccept(reply -> {
             if (reply == null || reply.has("error")) return;
             List<String> categories = new ArrayList<>();
@@ -222,6 +225,7 @@ final class Database {
     /** The flag log and player info that back up a report. */
     static void addProof(JsonObject body, Evidence.Snapshot proof) {
         body.addProperty("client_brand", proof.clientBrand());
+        if (proof.bedrock() != null) addBedrock(body, proof.bedrock());
         body.addProperty("ping", proof.ping());
         body.addProperty("tps", proof.tps());
         JsonObject totals = new JsonObject();
@@ -241,6 +245,15 @@ final class Database {
             entries.add(row);
         }
         body.add("evidence", entries);
+    }
+
+    /** Bedrock players get Bedrock reports, found by their Xbox gamertag and XUID. */
+    static void addBedrock(JsonObject body, Bedrock.Info info) {
+        body.addProperty("edition", "bedrock");
+        if (info.gamertag() != null) body.addProperty("gamertag", info.gamertag());
+        if (info.xuid() != null) body.addProperty("xuid", info.xuid());
+        if (info.device() != null) body.addProperty("device", info.device());
+        if (info.input() != null) body.addProperty("input", info.input());
     }
 
     static List<String> pretty(List<String> categories) {

@@ -316,6 +316,18 @@ discord:
   # Show the player's head next to each alert
   player-heads: true
 
+# Bedrock players joining through Geyser
+# Their movement is translated from Bedrock, so some checks get it wrong for them
+#   loose: skip the checks that don't work for Bedrock and go easier on the rest
+#   off: don't check Bedrock players at all
+#   full: check them like everyone else (expect false flags)
+bedrock:
+  mode: loose
+  # Extra reach in blocks, since Bedrock positions are a little behind
+  extra-reach: 0.5
+  # How much faster than normal Bedrock players can move before speed flags them
+  speed-leeway: 1.2
+
 # Sentinel-Database (sentinel-database.org)
 # Sentinel-AC connects by itself the first time it starts and saves its key below.
 # Automatic bans are sent as reports for Sentinel-Database staff to review, and joining players are checked.

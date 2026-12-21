@@ -59,7 +59,8 @@ internal class CombatChecks(private val plugin: SentinelAnticheat, private val f
             return flags.strike(player, Check.KILLAURA, "hit $targets different targets in a second")
         }
 
-        if (player.isInsideVehicle) return
+        // touch players tap on targets without looking at them
+        if (player.isInsideVehicle || plugin.bedrock().skipAim(player)) return
         val eye = player.eyeLocation
         val toTarget = nearestPoint(eye.toVector(), target.boundingBox).subtract(eye.toVector())
         if (toTarget.length() < CLOSE) return

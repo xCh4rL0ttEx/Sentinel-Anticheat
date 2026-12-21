@@ -31,6 +31,7 @@ final class Flags {
 
     /** One strike could just be lag, so it takes a few to make a flag. */
     void strike(Player player, Check check, String details) {
+        if (!plugin.bedrock().checks(player, check)) return;
         Settings.Rule rule = plugin.settings().rules().get(check);
         Key key = new Key(player.getUniqueId(), check);
         long now = System.currentTimeMillis();

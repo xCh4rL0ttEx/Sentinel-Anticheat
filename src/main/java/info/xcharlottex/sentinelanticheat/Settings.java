@@ -36,6 +36,7 @@ record Settings(
         Punishments.Rules punishments,
         Discord.Options discord,
         Database.Options database,
+        Bedrock.Options bedrock,
         FileConfiguration config) {
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
@@ -107,6 +108,10 @@ record Settings(
                         config.getBoolean("database.alert-pending", false),
                         config.getString("database.server-name", ""),
                         config.getString("database.server-address", "")),
+                new Bedrock.Options(
+                        Bedrock.Mode.from(config.getString("bedrock.mode", "loose")),
+                        Math.max(0, config.getDouble("bedrock.extra-reach", 0.5)),
+                        Math.max(1, config.getDouble("bedrock.speed-leeway", 1.2))),
                 config);
     }
 

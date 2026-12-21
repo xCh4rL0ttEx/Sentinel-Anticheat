@@ -109,6 +109,7 @@ final class Checks implements Listener {
         double limit = settings.maxDistance();
         AttributeInstance reach = player.getAttribute(Attribute.ENTITY_INTERACTION_RANGE);
         if (reach != null) limit += Math.max(0, reach.getValue() - NORMAL_REACH);
+        limit += plugin.bedrock().extraReach(player);
         if (player.getInventory().getItemInMainHand().getType().name().endsWith("_SPEAR")) limit += settings.spearExtra();
         return limit;
     }

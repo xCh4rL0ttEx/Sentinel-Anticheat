@@ -87,7 +87,7 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         if (state.moves.size < SPEED_SAMPLE) return
 
         val average = state.moves.average()
-        if (average > normalSpeed(player) * plugin.settings().speedMultiplier()) {
+        if (average > normalSpeed(player) * plugin.settings().speedMultiplier() * plugin.bedrock().speedLeeway(player)) {
             flags.strike(player, Check.SPEED, String.format(Locale.ROOT, "moving %.1f blocks a second", average * 20))
             state.moves.clear()
         }
