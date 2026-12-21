@@ -78,12 +78,12 @@ internal class ReplayViewer(private val plugin: SentinelAnticheat) : Listener {
             s.isCustomNameVisible = true
             val head = ItemStack(Material.PLAYER_HEAD)
             head.editMeta(SkullMeta::class.java) { it.owningPlayer = Bukkit.getOfflinePlayer(actor.id()) }
-            s.equipment.helmet = head
+            s.equipment.setHelmet(head)
             val shirt = ItemStack(Material.LEATHER_CHESTPLATE)
             shirt.editMeta(LeatherArmorMeta::class.java) {
                 it.setColor(if (actor.suspect()) Color.fromRGB(0xC0392B) else Color.fromRGB(0x7F8C8D))
             }
-            s.equipment.chestplate = shirt
+            s.equipment.setChestplate(shirt)
         }
         viewer.showEntity(plugin, stand)
         return stand
