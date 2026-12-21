@@ -120,8 +120,13 @@ final class Punishments {
         String reason = repeat ? "Repeated cheating (" + count + " flags)" : check.label;
         // wait a tick so it doesn't happen in the middle of a check
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (action == Action.KICK) kick(id, name, reason, "Sentinel-AC (" + why + ")");
-            else ban(id, name, reason, "Sentinel-AC (" + why + ")");
+            if (action == Action.KICK) {
+                kick(id, name, reason, "Sentinel-AC (" + why + ")");
+            } else {
+                ban(id, name, reason, "Sentinel-AC (" + why + ")");
+                String length = rules.banLength() == null ? "forever" : describe(rules.banLength());
+                plugin.database().reportBan(id, name, check, count, length);
+            }
         });
     }
 

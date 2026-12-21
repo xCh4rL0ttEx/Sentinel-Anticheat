@@ -35,6 +35,7 @@ record Settings(
         int maxCps,
         Punishments.Rules punishments,
         Discord.Options discord,
+        Database.Options database,
         FileConfiguration config) {
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
@@ -96,6 +97,14 @@ record Settings(
                         config.getString("discord.username", "Sentinel-AC"),
                         config.getString("discord.avatar-url", ""),
                         config.getBoolean("discord.player-heads", true)),
+                new Database.Options(
+                        config.getBoolean("database.enabled"),
+                        config.getString("database.api-key", ""),
+                        config.getString("database.url", Database.DEFAULT_URL),
+                        config.getBoolean("database.report-bans", true),
+                        config.getBoolean("database.check-on-join", true),
+                        config.getInt("database.alert-at", 1),
+                        config.getBoolean("database.alert-pending", false)),
                 config);
     }
 

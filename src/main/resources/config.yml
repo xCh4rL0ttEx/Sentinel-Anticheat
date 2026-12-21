@@ -315,3 +315,19 @@ discord:
   avatar-url: ""
   # Show the player's head next to each alert
   player-heads: true
+
+# Sentinel-Database (sentinel-database.org)
+# Get a server key from the Sentinel-Database staff, paste it in api-key, then reload
+database:
+  enabled: false
+  api-key: ""
+  # Send a Java report for staff to review whenever Sentinel-AC bans someone
+  report-bans: true
+  # Look up players when they join and warn staff about known cheaters
+  check-on-join: true
+  # How many confirmed reports before staff are warned
+  alert-at: 1
+  # Also warn about players who only have reports waiting for review
+  alert-pending: false
+  # Only change this if the Sentinel-Database staff tell you to
+  url: "https://sentinel-database.org/functions/sentinelServer"

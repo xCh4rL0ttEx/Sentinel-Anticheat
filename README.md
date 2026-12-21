@@ -51,6 +51,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 - **Invalid movement:** flags players Paper kicks for impossible movement, which hack clients often cause
 - **Kicks and bans:** each check kicks or bans by itself depending on how serious it is, and repeat offenders are banned
 - **Discord alerts:** flags, kicks and bans can be sent to a Discord channel through a webhook
+- **Sentinel-Database:** automatic bans are sent to [Sentinel-Database](https://sentinel-database.org) as Java reports for staff to review, and players are checked when they join
 - **Staff menu:** `/sentinel` opens a menu to manage players, checks and punishments, no commands needed
 - **Staff alerts:** staff get a chat message whenever a player is flagged, kicked or banned
 - **Saved flags:** each player's flags are kept after they leave
@@ -121,6 +122,7 @@ Staff type `/sentinel` to open a menu:
 - **Punishments:** left-click to turn automatic kicks and bans on or off, right-click to choose whether staff can be punished too (handy for testing)
 - **Reload config:** load changes made to `config.yml`
 - **Discord alerts:** turn them on or off, or right-click to send a test message
+- **Sentinel-Database:** turn it on or off, or right-click to test the server key
 
 Every change made in the menu is saved to `config.yml`.
 
@@ -133,6 +135,17 @@ Sentinel-AC can post flags, kicks and bans in a Discord channel, with the player
 3. Run `/sentinel reload`, then open `/sentinel` and right-click **Discord alerts** to send a test message.
 
 You can choose which of flags, kicks and bans get sent, and change the name and picture the messages come from. Keep the webhook URL private, because anyone with it can post in that channel.
+
+### Sentinel-Database
+
+Sentinel-AC can link up with [Sentinel-Database](https://sentinel-database.org), so cheaters caught on one server are known on the others.
+
+- **Reporting bans:** when Sentinel-AC bans someone automatically, it sends a Java report with the check, flag count and ban length. Reports wait as pending until Sentinel-Database staff review them, so nothing goes public on its own. Each player is only reported once a day per server.
+- **Checking players:** when someone joins, Sentinel-AC looks them up. If they have confirmed reports, staff get a message with their threat level and a link to their profile (and a Discord alert if those are on).
+
+1. Ask the Sentinel-Database staff for a server key.
+2. In `config.yml`, paste it into `database.api-key` and set `database.enabled` to `true`.
+3. Run `/sentinel reload`, then open `/sentinel` and right-click **Sentinel-Database** to test the key.
 
 ### Commands
 
@@ -165,6 +178,9 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `punishments.kick-message` and `punishments.ban-message` | The last line of the coloured kick and ban screens, under the title, reason and ban end time. Supports colours like `<gray>` or `<#577BFF>`, and `{check}` becomes the check's name |
 | `discord.enabled` and `discord.webhook-url` | Sends alerts to a Discord channel |
 | `discord.flags`, `discord.kicks`, `discord.bans` | Which alerts get sent to Discord |
+| `database.enabled` and `database.api-key` | Links the server to Sentinel-Database |
+| `database.report-bans` and `database.check-on-join` | Report automatic bans, and look players up when they join |
+| `database.alert-at` and `database.alert-pending` | How many confirmed reports before staff are warned, and whether pending ones count |
 
 ### Good to know
 

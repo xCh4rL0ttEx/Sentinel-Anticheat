@@ -27,6 +27,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     private Flags flags;
     private Punishments punishments;
     private Discord discord;
+    private Database database;
 
     @Override
     public void onEnable() {
@@ -34,6 +35,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         load();
         getServer().getPluginManager().registerEvents(this, this);
         discord = new Discord(this);
+        database = new Database(this);
         punishments = new Punishments(this);
         flags = new Flags(this, punishments);
         MovementChecks movement = new MovementChecks(this, flags);
@@ -69,6 +71,10 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
 
     Discord discord() {
         return discord;
+    }
+
+    Database database() {
+        return database;
     }
 
     @Override
@@ -118,10 +124,11 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         return "Sentinel-Anticheat is running. Checks on: " + (running.isEmpty() ? "none" : String.join(", ", running));
     }
 
-    /** Tell staff it's working, but only the first time they join. */
+    /** Checks the player on Sentinel-Database, and tells staff it's working the first time they join. */
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        database.checkJoin(player);
         NamespacedKey seen = new NamespacedKey(this, "seen_status");
         if (player.getPersistentDataContainer().has(seen)) return;
         Bukkit.getScheduler().runTaskLater(this, () -> {

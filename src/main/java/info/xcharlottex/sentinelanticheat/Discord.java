@@ -73,6 +73,16 @@ final class Discord {
                 field("Player", player) + "," + field("Length", length)));
     }
 
+    void known(String player, UUID id, Database.Lookup lookup) {
+        Options options = plugin.settings().discord();
+        if (!options.ready() || !options.flags()) return;
+        String categories = lookup.categories().isEmpty() ? "Not listed" : String.join(", ", Database.pretty(lookup.categories()));
+        send(options, embed(options, player + " has Sentinel-Database reports",
+                "[View their profile](" + lookup.profileUrl() + ")", ORANGE, player, id,
+                field("Player", player) + "," + field("Confirmed reports", String.valueOf(lookup.counted()))
+                        + "," + field("Threat", lookup.threat()) + "," + field("Categories", categories)));
+    }
+
     /** Sends a test message. Returns false if there's no webhook set. */
     boolean test(String by) {
         Options options = plugin.settings().discord();
