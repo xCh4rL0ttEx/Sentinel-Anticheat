@@ -26,6 +26,7 @@ record Settings(
         double speedMultiplier,
         int maxTargets,
         double maxAngle,
+        double critMinHeight,
         Punishments.Rules punishments) {
 
     private static final TextColor SENTINEL_BLUE = TextColor.color(0x577BFF);
@@ -62,6 +63,7 @@ record Settings(
                 Math.max(1.5, config.getDouble("speed.max-times-normal")),
                 Math.max(2, config.getInt("killaura.max-targets")),
                 Math.max(45, config.getDouble("killaura.max-angle")),
+                Math.max(0.05, Math.min(1, config.getDouble("criticals.min-height"))),
                 new Punishments.Rules(
                         config.getBoolean("punishments.enabled"),
                         Math.max(60_000, Math.round(config.getDouble("punishments.window-minutes") * 60_000)),

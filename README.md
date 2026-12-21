@@ -16,7 +16,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 
 ## Features
 
-**Working now (version 0.5.0)**
+**Working now (version 0.6.0)**
 
 - **Reach:** flags players who hit things from too far away
 - **Fast break:** flags players who break too many blocks at once
@@ -24,6 +24,7 @@ Together, the two projects aim to make it harder for known cheaters to move from
 - **Fly:** flags players who float in the air without falling
 - **Speed:** flags players who move much faster than they should
 - **Killaura:** flags players who hit lots of targets at once, or hit things they aren't looking at
+- **Criticals:** flags players who land critical hits without really jumping or falling
 - **Invalid movement:** flags players Paper kicks for impossible movement, which hack clients often cause
 - **Kicks and bans:** players with too many flags in a short time are kicked, then banned
 - **Staff alerts:** staff get a chat message when a player is flagged
@@ -60,7 +61,7 @@ Players don't need to install anything. The server needs an internet connection 
 1. Download the `.jar` from [Releases](https://github.com/xCh4rL0ttEx/xCh4rL0ttEx-Sentinel-Anticheat/releases), or the newest build from the [Actions tab](https://github.com/xCh4rL0ttEx/xCh4rL0ttEx-Sentinel-Anticheat/actions).
 2. Put it in your server's `plugins` folder.
 3. Restart the server.
-4. Join. Operators will see "Sentinel-Anticheat is running" in chat.
+4. Join. Operators will see "Sentinel-Anticheat is running" in chat the first time they join.
 
 ### Staff
 
@@ -94,7 +95,7 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | Setting | What it does |
 | --- | --- |
 | `enabled` | Turns a check on or off |
-| `max-distance`, `max-per-second`, `max-messages`, `max-air-seconds`, `max-times-normal`, `max-targets`, `max-angle` | How strict each check is |
+| `max-distance`, `max-per-second`, `max-messages`, `max-air-seconds`, `max-times-normal`, `max-targets`, `max-angle`, `min-height` | How strict each check is |
 | `strikes` and `strike-window` | How many strikes make a flag, and over how many seconds |
 | `tag` and `highlight` | The name and colors used in chat messages |
 | `alert-cooldown` | Seconds between alerts for the same player |

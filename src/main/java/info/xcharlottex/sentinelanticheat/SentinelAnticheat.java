@@ -3,12 +3,14 @@ package info.xcharlottex.sentinelanticheat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerKickEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
@@ -30,6 +32,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new Checks(this, flags), this);
         getServer().getPluginManager().registerEvents(movement, this);
         getServer().getPluginManager().registerEvents(new CombatChecks(this, flags), this);
+        getServer().getPluginManager().registerEvents(new CriticalsCheck(this, flags), this);
         movement.start();
         getCommand("sentinel").setExecutor(new SentinelCommand(this));
         getLogger().info(status());
@@ -72,12 +75,16 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         return "Sentinel-Anticheat is running. Checks on: " + (running.isEmpty() ? "none" : String.join(", ", running));
     }
 
-    /** Tell staff it's working when they join. */
+    /** Tell staff it's working, but only the first time they join. */
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        NamespacedKey seen = new NamespacedKey(this, "seen_status");
+        if (player.getPersistentDataContainer().has(seen)) return;
         Bukkit.getScheduler().runTaskLater(this, () -> {
-            if (player.isOnline() && isStaff(player)) tell(player, Component.text(status()));
+            if (!player.isOnline() || !isStaff(player)) return;
+            tell(player, Component.text(status()));
+            player.getPersistentDataContainer().set(seen, PersistentDataType.BYTE, (byte) 1);
         }, JOIN_MESSAGE_DELAY);
     }
 

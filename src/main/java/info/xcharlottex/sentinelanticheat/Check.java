@@ -8,6 +8,7 @@ enum Check {
     FLY("Fly", "fly"),
     SPEED("Speed", "speed"),
     KILLAURA("Killaura", "killaura"),
+    CRITICALS("Criticals", "criticals"),
     INVALID_MOVEMENT("Invalid movement", "invalid-movement");
 
     final String label;

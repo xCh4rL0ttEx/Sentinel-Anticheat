@@ -68,6 +68,14 @@ killaura:
   strikes: 3
   strike-window: 30
 
+# Critical hits without really jumping or falling. Criticals hacks fake a tiny hop.
+# min-height is how far off the ground a real critical needs, in blocks.
+criticals:
+  enabled: true
+  min-height: 0.2
+  strikes: 4
+  strike-window: 30
+
 # Paper kicks players whose client sends impossible movement, which hack clients
 # often do (like teleport reach). This counts each of those kicks as a flag.
 invalid-movement:
