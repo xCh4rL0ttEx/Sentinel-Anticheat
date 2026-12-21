@@ -140,7 +140,7 @@ You can choose which of flags, kicks and bans get sent, and change the name and 
 
 Sentinel-AC can link up with [Sentinel-Database](https://sentinel-database.org), so cheaters caught on one server are known on the others.
 
-- **Reporting bans:** when Sentinel-AC bans someone automatically, it sends a Java report with the check, flag count and ban length, plus a detection log of the last 30 minutes (each detection's measured values, ping and server TPS, and the player's client brand) so staff have proof to review. No coordinates are sent. Reports wait as pending until Sentinel-Database staff review them, so nothing goes public on its own. Each player is only reported once a day per server.
+- **Reporting bans:** when Sentinel-AC bans someone automatically, it sends a Java report with the check, flag count and ban length, plus a detection log of the last 30 minutes (each detection's measured values, ping and server TPS, and the player's client brand) so staff have proof to review. The log is sent as a picture that shows up as evidence on the report. No coordinates are sent. Reports wait as pending until Sentinel-Database staff review them, so nothing goes public on its own. Each player is only reported once a day per server.
 - **Checking players:** when someone joins, Sentinel-AC looks them up. If they have confirmed reports, staff get a message with their threat level and a link to their profile (and a Discord alert if those are on).
 
 There's nothing to set up. The first time Sentinel-AC starts, it signs the server up with Sentinel-Database and saves its own key in `config.yml` under `database.api-key`. Don't change, delete or share that key: if it's removed, the server signs up again as a new server.

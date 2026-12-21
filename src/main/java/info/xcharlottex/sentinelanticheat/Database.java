@@ -95,8 +95,15 @@ final class Database {
         body.addProperty("flags", flags);
         body.addProperty("ban_length", banLength);
         body.addProperty("game_version", Bukkit.getMinecraftVersion());
-        if (proof != null) addProof(body, proof);
-        post(options, body).thenAccept(reply -> {
+        String server = serverName(options);
+        CompletableFuture<JsonObject> sent = proof == null ? post(options, body) : CompletableFuture.supplyAsync(() -> {
+            addProof(body, proof);
+            // drawn off the main thread, it takes a moment
+            byte[] png = EvidenceImage.draw(new EvidenceImage.Header(name, server, check.label, flags, banLength), proof);
+            if (png != null) body.addProperty("evidence_png", java.util.Base64.getEncoder().encodeToString(png));
+            return body;
+        }).thenCompose(full -> post(options, full));
+        sent.thenAccept(reply -> {
             if (reply == null) return;
             if (reply.has("error")) {
                 plugin.getLogger().warning("Sentinel-Database didn't take the report for " + name + ": " + reply.get("error").getAsString());
@@ -150,10 +157,7 @@ final class Database {
         if (!options.enabled() || options.hasKey() || registering) return;
         registering = true;
         JsonObject body = base("register");
-        String name = options.serverName() == null || options.serverName().isBlank()
-                ? PlainTextComponentSerializer.plainText().serialize(Bukkit.motd()).split("\n")[0].trim()
-                : options.serverName().trim();
-        body.addProperty("server_name", name);
+        body.addProperty("server_name", serverName(options));
         body.addProperty("server_address", options.serverAddress() == null ? "" : options.serverAddress().trim());
         send(options, body, false).thenAccept(reply -> Bukkit.getScheduler().runTask(plugin, () -> {
             registering = false;
@@ -166,6 +170,12 @@ final class Database {
             plugin.getLogger().info("Connected to Sentinel-Database as " + reply.get("server_name").getAsString()
                     + ". The key has been saved in config.yml.");
         }));
+    }
+
+    /** The name set in config.yml, or the first line of the MOTD. */
+    static String serverName(Options options) {
+        if (options.serverName() != null && !options.serverName().isBlank()) return options.serverName().trim();
+        return PlainTextComponentSerializer.plainText().serialize(Bukkit.motd()).split("\\n")[0].trim();
     }
 
     /** Checks the key works. The callback gets the server name, or null if it failed. */
