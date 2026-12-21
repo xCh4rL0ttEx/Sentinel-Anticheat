@@ -9,7 +9,7 @@ staff-tag: sentinel_staff
 bypass-tag: sentinel_bypass
 
 # Shown at the start of every message.
-tag: "<white>[<#1E6FD9>Sentinel<#ffffff>-<#CECACA>AC<white>]"
+tag: "<white>[<#1E6FD9>Sentinel<white>-<#CECACA>AC<white>]"
 
 # Colour for check names.
 highlight: "#577BFF"
