@@ -44,7 +44,12 @@ final class Checks implements Listener {
         Entity target = event.getEntity();
         if (skip(player, Check.REACH) || isCreative(player) || isMovingFast(player) || isMovingFast(target)) return;
 
-        double distance = distanceToHitbox(player.getEyeLocation().toVector(), target.getBoundingBox());
+        // measured against where the target was on the attacker's screen, not where the server has it now
+        Vector eyes = player.getEyeLocation().toVector();
+        double distance = Double.MAX_VALUE;
+        for (BoundingBox box : plugin.lag().seenBoxes(player, target)) {
+            distance = Math.min(distance, distanceToHitbox(eyes, box));
+        }
         if (distance > reachLimit(player)) {
             flags.strike(player, Check.REACH, String.format(Locale.ROOT, "hit from %.1f blocks", distance));
         }

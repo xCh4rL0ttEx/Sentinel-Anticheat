@@ -52,7 +52,8 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
             } else if (Surroundings.onSlipperyBlocks(player)) {
                 state.slipperyUntil = now() + GRACE
             }
-            if (settings.on(Check.FLY) && now() >= state.graceUntil) checkFly(player, state, y)
+            if (catchingUp(player)) state.floating = 0
+            else if (settings.on(Check.FLY) && now() >= state.graceUntil) checkFly(player, state, y)
             state.lastY = y
         }
     }
@@ -76,7 +77,7 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         val to = event.to
         if (!plugin.settings().on(Check.SPEED) || plugin.canBypass(player) || event.from.world != to.world) return
         val state = state(player)
-        if (now() < state.graceUntil || now() < state.slipperyUntil || isExempt(player, quick = true)) {
+        if (now() < state.graceUntil || now() < state.slipperyUntil || catchingUp(player) || isExempt(player, quick = true)) {
             state.moves.clear()
             return
         }
@@ -107,6 +108,9 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         return !quick && Surroundings.nearTrickyBlocks(player)
     }
 
+    /** Still catching up with knockback, or recovering from a lag spike. */
+    private fun catchingUp(player: Player) = plugin.lag().settling(player) || plugin.lag().stalled(player)
+
     private fun pause(state: State, millis: Long) {
         state.graceUntil = max(state.graceUntil, now() + millis)
         state.floating = 0
@@ -134,7 +138,8 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
     private companion object {
         const val TICKS = 2L
         const val GRACE = 2500L
-        const val KNOCKBACK_GRACE = 3000L
+        // lag compensation waits for the player's game to catch up, this is just the minimum
+        const val KNOCKBACK_GRACE = 1000L
         const val SPEED_SAMPLE = 10
     }
 }

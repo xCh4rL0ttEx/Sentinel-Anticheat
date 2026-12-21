@@ -34,7 +34,7 @@ final class Evidence {
     }
 
     void add(Player player, Check check, String details, boolean flag) {
-        Entry entry = new Entry(System.currentTimeMillis(), check, details, flag, player.getPing(), tps(),
+        Entry entry = new Entry(System.currentTimeMillis(), check, details, flag, (int) plugin.lag().ping(player), tps(),
                 player.getWorld().getName(), player.getGameMode().name().toLowerCase());
         Deque<Entry> entries = log.computeIfAbsent(player.getUniqueId(), id -> new ArrayDeque<>());
         synchronized (entries) {
@@ -52,7 +52,7 @@ final class Evidence {
             if (total > 0) totals.put(check, total);
         }
         String brand = player.getClientBrandName();
-        return new Snapshot(recent, brand == null ? "unknown" : brand, player.getPing(), tps(), totals);
+        return new Snapshot(recent, brand == null ? "unknown" : brand, (int) plugin.lag().ping(player), tps(), totals);
     }
 
     List<Entry> recent(UUID id) {

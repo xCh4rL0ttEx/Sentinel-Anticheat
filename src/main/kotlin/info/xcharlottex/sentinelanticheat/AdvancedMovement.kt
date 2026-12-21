@@ -25,7 +25,7 @@ import kotlin.math.max
 /** Timer, spider, high jump, glide, phase, velocity, elytra fly, fast ladder and impossible look. */
 internal class AdvancedMovement(private val plugin: SentinelAnticheat, private val flags: Flags) : Listener {
 
-    private class Knock(val direction: Vector, val strength: Double, val start: Location, var moves: Int = 0)
+    private class Knock(val direction: Vector, val strength: Double, var start: Location? = null, var moves: Int = 0)
 
     private class State {
         var graceUntil = 0L
@@ -79,7 +79,8 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
         if (on(Check.IMPOSSIBLE_LOOK) && abs(to.pitch) > 90.01f) {
             strike(player, Check.IMPOSSIBLE_LOOK, String.format(Locale.ROOT, "looked %.0f degrees up or down", abs(to.pitch)))
         }
-        if (now < state.graceUntil) {
+        if (now < state.graceUntil || plugin.lag().stalled(player)) {
+            // a lag spike sends a burst of moves, which isn't a sped up game
             state.updates.clear()
             resetAir(state)
             state.knock = null
@@ -108,8 +109,8 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
 
         val box = player.boundingBox.shift(to.x - from.x, to.y - from.y, to.z - from.z)
         checkPhase(player, from, box)
-        state.knock?.let { checkVelocity(player, state, it, to) }
-        if (now < state.knockUntil) {
+        state.knock?.let { checkVelocity(player, state, it, from, to) }
+        if (now < state.knockUntil || plugin.lag().settling(player)) {
             resetAir(state)
             return
         }
@@ -171,18 +172,21 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
         if (world.hasCollisionsIn(box.clone().expand(-0.1))) strike(player, Check.PHASE, "moved into a solid block")
     }
 
-    private fun checkVelocity(player: Player, state: State, knock: Knock, to: Location) {
+    private fun checkVelocity(player: Player, state: State, knock: Knock, from: Location, to: Location) {
         if (!on(Check.VELOCITY)) {
             state.knock = null
             return
         }
+        // only start measuring once the player's game has actually received the knockback
+        if (plugin.lag().waiting(player)) return
+        val start = knock.start ?: from.clone().also { knock.start = it }
         knock.moves++
         if (knock.moves < KNOCK_MOVES) return
         state.knock = null
         // a wall in the way stops knockback for real players too
-        val ahead = knock.start.clone().add(knock.direction.clone().multiply(0.8))
+        val ahead = start.clone().add(knock.direction.clone().multiply(0.8))
         if (!ahead.block.isPassable || !ahead.clone().add(0.0, 1.0, 0.0).block.isPassable) return
-        val moved = Vector(to.x - knock.start.x, 0.0, to.z - knock.start.z).dot(knock.direction)
+        val moved = Vector(to.x - start.x, 0.0, to.z - start.z).dot(knock.direction)
         val expected = knock.strength * 2.0
         if (moved < expected * 0.25) {
             strike(player, Check.VELOCITY, String.format(Locale.ROOT, "moved %.2f of %.2f blocks when knocked back", max(moved, 0.0), expected))
@@ -222,7 +226,7 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
         state.knockUntil = now() + KNOCK_GRACE
         val push = Vector(event.velocity.x, 0.0, event.velocity.z)
         if (push.length() > 0.25 && !isExempt(event.player)) {
-            state.knock = Knock(push.clone().normalize(), push.length(), event.player.location.clone())
+            state.knock = Knock(push.clone().normalize(), push.length())
         }
     }
 
@@ -257,7 +261,7 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
 
     private companion object {
         const val GRACE = 3000L
-        const val KNOCK_GRACE = 2500L
+        const val KNOCK_GRACE = 1000L
         const val BOOST_GRACE = 4000L
         const val TIMER_WINDOW = 5000L
         const val GLIDE_MOVES = 12

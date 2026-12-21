@@ -51,7 +51,7 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
         val to = event.to
         if (from.world != to.world || plugin.canBypass(player)) return
         val state = state(player)
-        if (now() < state.graceUntil || isExempt(player) || Surroundings.nearTrickyBlocks(player)) {
+        if (now() < state.graceUntil || plugin.lag().settling(player) || plugin.lag().stalled(player) || isExempt(player) || Surroundings.nearTrickyBlocks(player)) {
             state.onWater = 0
             state.slowMoves.clear()
             if (!isExempt(player)) checkJesus(player, state, from, to)
@@ -153,7 +153,8 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
 
     private companion object {
         const val GRACE = 2500L
-        const val KNOCKBACK_GRACE = 3000L
+        // lag compensation waits for the player's game to catch up, this is just the minimum
+        const val KNOCKBACK_GRACE = 1000L
         const val SAMPLE = 10
         const val WATER_MOVES = 12
         // blocks a tick a player walks for each point of movement speed

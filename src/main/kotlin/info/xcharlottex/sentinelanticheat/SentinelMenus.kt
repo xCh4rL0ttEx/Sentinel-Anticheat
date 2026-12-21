@@ -215,7 +215,7 @@ internal class PlayerMenu(plugin: SentinelAnticheat, viewer: Player, private val
             return
         }
         val data = player.persistentDataContainer
-        val lines = mutableListOf("Flags: ${Flags.total(plugin, data)}", "Ping: ${player.ping}ms", "Mode: ${player.gameMode.name.lowercase()}")
+        val lines = mutableListOf("Flags: ${Flags.total(plugin, data)}", "Ping: ${plugin.lag().ping(player)}ms", "Mode: ${player.gameMode.name.lowercase()}")
         Check.entries.forEach { check ->
             val n = Flags.total(plugin, data, check)
             if (n > 0) lines += " ${check.label}: $n"

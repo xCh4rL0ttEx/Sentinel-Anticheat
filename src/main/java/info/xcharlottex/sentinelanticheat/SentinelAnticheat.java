@@ -29,6 +29,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     private Discord discord;
     private Database database;
     private Evidence evidence;
+    private Lag lag;
 
     @Override
     public void onEnable() {
@@ -38,6 +39,9 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         discord = new Discord(this);
         database = new Database(this);
         evidence = new Evidence(this);
+        lag = new Lag(this);
+        getServer().getPluginManager().registerEvents(lag, this);
+        lag.start();
         punishments = new Punishments(this);
         flags = new Flags(this, punishments);
         MovementChecks movement = new MovementChecks(this, flags);
@@ -84,6 +88,10 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         return evidence;
     }
 
+    Lag lag() {
+        return lag;
+    }
+
     /** Drops a player's detection log if they stay away for 10 minutes. */
     @EventHandler
     public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
@@ -96,6 +104,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         if (discord != null) discord.shutdown();
+        if (lag != null) lag.stop();
     }
 
     /** Changes one setting in config.yml and reloads. */
