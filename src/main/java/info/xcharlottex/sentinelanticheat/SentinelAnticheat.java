@@ -55,6 +55,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         getCommand("sentinel").setExecutor(new SentinelCommand(this));
         getServer().getPluginManager().registerEvents(new MenuListener(), this);
         getLogger().info(status());
+        database.connect();
     }
 
     Settings settings() {
@@ -109,6 +110,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         updateOldMessages();
         saveConfig();
         settings = Settings.from(getConfig());
+        if (database != null) database.connect();
     }
 
     /** Saved to config.yml, so it stays that way after a restart. */

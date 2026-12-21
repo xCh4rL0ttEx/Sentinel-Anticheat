@@ -317,9 +317,21 @@ discord:
   player-heads: true
 
 # Sentinel-Database (sentinel-database.org)
-# Get a server key from the Sentinel-Database staff, paste it in api-key, then reload
+# Sentinel-AC connects by itself the first time it starts and saves its key below.
+# Automatic bans are sent as reports for Sentinel-Database staff to review, and joining players are checked.
+# Set enabled to false if you don't want to share bans or check players.
 database:
-  enabled: false
+  enabled: true
+  # The name your server shows up as. Leave blank to use the server's MOTD
+  server-name: ""
+  # Your server's address, shown to Sentinel-Database staff (optional)
+  server-address: ""
+  # ------------------------------------------------------------------
+  #  DO NOT CHANGE, DELETE OR SHARE THE KEY BELOW.
+  #  It's filled in by itself and links this server to Sentinel-Database.
+  #  If it's removed, the server signs up again as a brand new server
+  #  and loses its history. Anyone with it can send reports as you.
+  # ------------------------------------------------------------------
   api-key: ""
   # Send a Java report for staff to review whenever Sentinel-AC bans someone
   report-bans: true

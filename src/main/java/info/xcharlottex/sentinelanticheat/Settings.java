@@ -104,7 +104,9 @@ record Settings(
                         config.getBoolean("database.report-bans", true),
                         config.getBoolean("database.check-on-join", true),
                         config.getInt("database.alert-at", 1),
-                        config.getBoolean("database.alert-pending", false)),
+                        config.getBoolean("database.alert-pending", false),
+                        config.getString("database.server-name", ""),
+                        config.getString("database.server-address", "")),
                 config);
     }
 

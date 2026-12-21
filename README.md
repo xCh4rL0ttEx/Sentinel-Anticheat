@@ -143,9 +143,11 @@ Sentinel-AC can link up with [Sentinel-Database](https://sentinel-database.org),
 - **Reporting bans:** when Sentinel-AC bans someone automatically, it sends a Java report with the check, flag count and ban length. Reports wait as pending until Sentinel-Database staff review them, so nothing goes public on its own. Each player is only reported once a day per server.
 - **Checking players:** when someone joins, Sentinel-AC looks them up. If they have confirmed reports, staff get a message with their threat level and a link to their profile (and a Discord alert if those are on).
 
-1. Ask the Sentinel-Database staff for a server key.
-2. In `config.yml`, paste it into `database.api-key` and set `database.enabled` to `true`.
-3. Run `/sentinel reload`, then open `/sentinel` and right-click **Sentinel-Database** to test the key.
+There's nothing to set up. The first time Sentinel-AC starts, it signs the server up with Sentinel-Database and saves its own key in `config.yml` under `database.api-key`. Don't change, delete or share that key: if it's removed, the server signs up again as a new server.
+
+- Set `database.server-name` to choose the name your server shows up as (it uses the MOTD otherwise).
+- Open `/sentinel` and right-click **Sentinel-Database** to check it's connected.
+- Don't want to share bans or check players? Set `database.enabled` to `false`.
 
 ### Commands
 
@@ -178,7 +180,9 @@ All the settings are in `plugins/Sentinel-Anticheat/config.yml`. Run `/sentinel 
 | `punishments.kick-message` and `punishments.ban-message` | The last line of the coloured kick and ban screens, under the title, reason and ban end time. Supports colours like `<gray>` or `<#577BFF>`, and `{check}` becomes the check's name |
 | `discord.enabled` and `discord.webhook-url` | Sends alerts to a Discord channel |
 | `discord.flags`, `discord.kicks`, `discord.bans` | Which alerts get sent to Discord |
-| `database.enabled` and `database.api-key` | Links the server to Sentinel-Database |
+| `database.enabled` | Links the server to Sentinel-Database (on by default) |
+| `database.server-name` and `database.server-address` | How your server shows up to Sentinel-Database staff |
+| `database.api-key` | Filled in by itself. Don't change or delete it |
 | `database.report-bans` and `database.check-on-join` | Report automatic bans, and look players up when they join |
 | `database.alert-at` and `database.alert-pending` | How many confirmed reports before staff are warned, and whether pending ones count |
 

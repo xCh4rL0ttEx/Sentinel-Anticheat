@@ -90,9 +90,8 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
             "", "Left-click to turn ${if (rules.enabled()) "off" else "on"}",
             "Right-click to ${if (rules.punishStaff()) "stop punishing" else "also punish"} staff", glow = rules.enabled()))
         val database = settings.database()
-        set(20, if (!database.hasKey()) item(Material.ENDER_EYE, "Sentinel-Database", "No server key set yet.", "Add database.api-key to", "config.yml, then reload.")
-        else item(Material.ENDER_EYE, "Sentinel-Database",
-            "Connected: ${if (database.enabled()) "on" else "off"}",
+        set(20, item(Material.ENDER_EYE, "Sentinel-Database",
+            if (!database.hasKey()) "Not signed up yet, it does this by itself" else "Connected: ${if (database.enabled()) "on" else "off"}",
             "Report bans: ${if (database.reportBans()) "yes" else "no"}",
             "Check players on join: ${if (database.checkOnJoin()) "yes" else "no"}",
             "", "Left-click to turn ${if (database.enabled()) "off" else "on"}", "Right-click to test the key", glow = database.enabled()))
@@ -135,8 +134,8 @@ internal class MainMenu(plugin: SentinelAnticheat, viewer: Player) : Menu(plugin
                 }
             }
             20 -> if (can("sentinel.reload")) {
-                if (!plugin.settings().database().hasKey()) return
                 if (type.isRightClick) {
+                    if (!plugin.settings().database().hasKey()) return say("Not signed up yet. Turn it on and it'll connect by itself.")
                     say("Testing the Sentinel-Database key...")
                     plugin.database().test { server ->
                         say(if (server != null) "Sentinel-Database is connected as $server." else "Sentinel-Database didn't accept the key. Check the console.")

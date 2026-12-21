@@ -8,6 +8,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -30,7 +31,7 @@ final class Database {
 
     /** The database settings from config.yml. */
     record Options(boolean enabled, String apiKey, String url, boolean reportBans,
-                   boolean checkOnJoin, int alertAt, boolean alertPending) {
+                   boolean checkOnJoin, int alertAt, boolean alertPending, String serverName, String serverAddress) {
 
         boolean ready() {
             return enabled && hasKey();
@@ -57,6 +58,7 @@ final class Database {
     private final SentinelAnticheat plugin;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final Map<UUID, Cached> cache = new ConcurrentHashMap<>();
+    private volatile boolean registering;
 
     Database(SentinelAnticheat plugin) {
         this.plugin = plugin;
@@ -141,6 +143,30 @@ final class Database {
         });
     }
 
+    /** Signs the server up the first time the plugin runs, and saves the key it gets back. */
+    void connect() {
+        Options options = plugin.settings().database();
+        if (!options.enabled() || options.hasKey() || registering) return;
+        registering = true;
+        JsonObject body = base("register");
+        String name = options.serverName() == null || options.serverName().isBlank()
+                ? PlainTextComponentSerializer.plainText().serialize(Bukkit.motd()).split("\n")[0].trim()
+                : options.serverName().trim();
+        body.addProperty("server_name", name);
+        body.addProperty("server_address", options.serverAddress() == null ? "" : options.serverAddress().trim());
+        send(options, body, false).thenAccept(reply -> Bukkit.getScheduler().runTask(plugin, () -> {
+            registering = false;
+            if (reply == null || !reply.has("api_key")) {
+                String why = reply != null && reply.has("error") ? reply.get("error").getAsString() : "no reply";
+                plugin.getLogger().warning("Couldn't connect to Sentinel-Database (" + why + "). It will try again next restart.");
+                return;
+            }
+            plugin.setOption("database.api-key", reply.get("api_key").getAsString());
+            plugin.getLogger().info("Connected to Sentinel-Database as " + reply.get("server_name").getAsString()
+                    + ". The key has been saved in config.yml.");
+        }));
+    }
+
     /** Checks the key works. The callback gets the server name, or null if it failed. */
     void test(Consumer<String> done) {
         Options options = plugin.settings().database();
@@ -202,7 +228,11 @@ final class Database {
 
     /** Sends a request off the main thread. Gives null if the site couldn't be reached. */
     private CompletableFuture<JsonObject> post(Options options, JsonObject body) {
-        if (!options.hasKey()) return CompletableFuture.completedFuture(null);
+        return send(options, body, true);
+    }
+
+    private CompletableFuture<JsonObject> send(Options options, JsonObject body, boolean needsKey) {
+        if (needsKey && !options.hasKey()) return CompletableFuture.completedFuture(null);
         String url = options.url() == null || options.url().isBlank() ? DEFAULT_URL : options.url().trim();
         HttpRequest request;
         try {
@@ -210,7 +240,7 @@ final class Database {
                     .timeout(Duration.ofSeconds(15))
                     .header("Content-Type", "application/json")
                     .header("User-Agent", "Sentinel-AC/" + plugin.getPluginMeta().getVersion())
-                    .header("X-Sentinel-Key", options.apiKey().trim())
+                    .header("X-Sentinel-Key", options.hasKey() ? options.apiKey().trim() : "")
                     .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
                     .build();
         } catch (IllegalArgumentException e) {

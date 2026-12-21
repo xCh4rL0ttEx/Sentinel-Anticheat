@@ -28,9 +28,9 @@ class DatabaseTest {
 
     @Test
     void keysNeedThePrefix() {
-        assertTrue(new Database.Options(true, "sdb_abc", "", true, true, 1, false).ready());
-        assertFalse(new Database.Options(true, "", "", true, true, 1, false).ready());
-        assertFalse(new Database.Options(false, "sdb_abc", "", true, true, 1, false).ready());
+        assertTrue(new Database.Options(true, "sdb_abc", "", true, true, 1, false, "", "").ready());
+        assertFalse(new Database.Options(true, "", "", true, true, 1, false, "", "").ready());
+        assertFalse(new Database.Options(false, "sdb_abc", "", true, true, 1, false, "", "").ready());
     }
 
     @Test
