@@ -34,6 +34,20 @@ class DatabaseTest {
     }
 
     @Test
+    void proofGoesInTheReport() {
+        var entry = new Evidence.Entry(0, Check.REACH, "4.80 blocks", true, 40, 20.0, "world", "survival");
+        var proof = new Evidence.Snapshot(List.of(entry), "fabric", 40, 20.0, java.util.Map.of(Check.REACH, 3));
+        var body = new com.google.gson.JsonObject();
+        Database.addProof(body, proof);
+        assertEquals("fabric", body.get("client_brand").getAsString());
+        assertEquals(3, body.getAsJsonObject("totals").get("Reach").getAsInt());
+        var row = body.getAsJsonArray("evidence").get(0).getAsJsonObject();
+        assertEquals("4.80 blocks", row.get("details").getAsString());
+        assertTrue(row.get("flag").getAsBoolean());
+        assertFalse(row.has("x"));
+    }
+
+    @Test
     void categoriesReadNicely() {
         assertEquals(List.of("Auto clicking", "Killaura"), Database.pretty(List.of("auto_clicking", "killaura")));
     }

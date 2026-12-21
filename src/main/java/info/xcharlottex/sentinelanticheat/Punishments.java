@@ -123,9 +123,13 @@ final class Punishments {
             if (action == Action.KICK) {
                 kick(id, name, reason, "Sentinel-AC (" + why + ")");
             } else {
+                // grab the proof before the kick, the player is gone after it
+                Player target = Bukkit.getPlayer(id);
+                Evidence.Snapshot proof = target == null ? null : plugin.evidence().take(target);
                 ban(id, name, reason, "Sentinel-AC (" + why + ")");
                 String length = rules.banLength() == null ? "forever" : describe(rules.banLength());
-                plugin.database().reportBan(id, name, check, count, length);
+                plugin.database().reportBan(id, name, check, count, length, proof);
+                plugin.evidence().forget(id);
             }
         });
     }

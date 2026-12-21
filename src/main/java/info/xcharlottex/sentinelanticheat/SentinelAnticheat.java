@@ -28,6 +28,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
     private Punishments punishments;
     private Discord discord;
     private Database database;
+    private Evidence evidence;
 
     @Override
     public void onEnable() {
@@ -36,6 +37,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         discord = new Discord(this);
         database = new Database(this);
+        evidence = new Evidence(this);
         punishments = new Punishments(this);
         flags = new Flags(this, punishments);
         MovementChecks movement = new MovementChecks(this, flags);
@@ -76,6 +78,19 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
 
     Database database() {
         return database;
+    }
+
+    Evidence evidence() {
+        return evidence;
+    }
+
+    /** Drops a player's detection log if they stay away for 10 minutes. */
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        java.util.UUID id = event.getPlayer().getUniqueId();
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (Bukkit.getPlayer(id) == null) evidence.forget(id);
+        }, 20L * 60 * 10);
     }
 
     @Override

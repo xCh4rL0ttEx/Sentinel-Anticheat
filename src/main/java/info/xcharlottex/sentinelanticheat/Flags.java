@@ -34,7 +34,9 @@ final class Flags {
         Settings.Rule rule = plugin.settings().rules().get(check);
         Key key = new Key(player.getUniqueId(), check);
         long now = System.currentTimeMillis();
-        if (strikes.add(key, now, rule.windowMillis()) < rule.strikes()) return;
+        boolean flag = strikes.add(key, now, rule.windowMillis()) >= rule.strikes();
+        plugin.evidence().add(player, check, details, flag);
+        if (!flag) return;
 
         strikes.clear(key);
         int total = save(player, check);

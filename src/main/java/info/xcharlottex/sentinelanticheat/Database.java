@@ -84,7 +84,7 @@ final class Database {
     }
 
     /** Files a pending Java report after Sentinel-AC bans someone. */
-    void reportBan(UUID id, String name, Check check, int flags, String banLength) {
+    void reportBan(UUID id, String name, Check check, int flags, String banLength, Evidence.Snapshot proof) {
         Options options = plugin.settings().database();
         if (!options.ready() || !options.reportBans()) return;
         JsonObject body = base("report");
@@ -95,6 +95,7 @@ final class Database {
         body.addProperty("flags", flags);
         body.addProperty("ban_length", banLength);
         body.addProperty("game_version", Bukkit.getMinecraftVersion());
+        if (proof != null) addProof(body, proof);
         post(options, body).thenAccept(reply -> {
             if (reply == null) return;
             if (reply.has("error")) {
@@ -206,6 +207,30 @@ final class Database {
         }
         plugin.getLogger().warning(name + " joined with " + reports + " on Sentinel-Database (threat " + lookup.threat() + ")");
         if (known) plugin.discord().known(name, id, lookup);
+    }
+
+    /** The flag log and player info that back up a report. */
+    static void addProof(JsonObject body, Evidence.Snapshot proof) {
+        body.addProperty("client_brand", proof.clientBrand());
+        body.addProperty("ping", proof.ping());
+        body.addProperty("tps", proof.tps());
+        JsonObject totals = new JsonObject();
+        proof.totals().forEach((check, total) -> totals.addProperty(check.label, total));
+        body.add("totals", totals);
+        JsonArray entries = new JsonArray();
+        for (Evidence.Entry e : proof.entries()) {
+            JsonObject row = new JsonObject();
+            row.addProperty("time", java.time.Instant.ofEpochMilli(e.time()).toString());
+            row.addProperty("check", e.check().label);
+            row.addProperty("details", e.details());
+            row.addProperty("flag", e.flag());
+            row.addProperty("ping", e.ping());
+            row.addProperty("tps", e.tps());
+            row.addProperty("world", e.world());
+            row.addProperty("mode", e.gameMode());
+            entries.add(row);
+        }
+        body.add("evidence", entries);
     }
 
     static List<String> pretty(List<String> categories) {
