@@ -103,16 +103,16 @@ final class Punishments {
         return n + " " + word + (n == 1 ? "" : "s");
     }
 
-    /** Called every time a player gets a flag. */
-    void flagged(UUID id, String name, Check check) {
+    /** Called every time a player gets a flag. Returns why nothing happened, or null. */
+    String flagged(UUID id, String name, Check check) {
         Rules rules = plugin.settings().punishments();
-        if (!rules.enabled()) return;
+        if (!rules.enabled()) return "punishments are off";
         Player online = Bukkit.getPlayer(id);
-        if (online != null && !rules.punishStaff() && plugin.isStaff(online)) return;
+        if (online != null && !rules.punishStaff() && plugin.isStaff(online)) return "staff aren't punished";
 
         int count = recent.add(id, System.currentTimeMillis(), rules.windowMillis());
         Action action = decide(plugin.settings().rules().get(check).action(), count, rules.banAt());
-        if (action == Action.ALERT) return;
+        if (action == Action.ALERT) return null;
         if (action == Action.BAN) recent.clear(id);
 
         boolean repeat = rules.banAt() > 0 && count >= rules.banAt();
@@ -133,6 +133,7 @@ final class Punishments {
                 plugin.evidence().forget(id);
             }
         });
+        return null;
     }
 
     /** Kicks a player now. Returns false if they're not online. */
