@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.23.0)**
+**Working now (version 0.24.0)**
 
 **31 checks**
 
@@ -42,7 +42,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 | Speed | move much faster than they should |
 | Boat fly | keep a boat up in the air instead of falling |
 | No fall | say they're on the ground while falling, to skip fall damage |
-| Jesus | walk on top of water or lava |
+| Jesus | walk, jump or stand on top of water or lava |
 | Step | step straight up a full block or more without jumping |
 | No slow | move at full speed while eating, blocking or drawing a bow |
 | Timer | speed their game up, sending more than 20 movement updates a second |

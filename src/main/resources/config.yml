@@ -105,7 +105,7 @@ no-fall:
   strikes: 4
   strike-window: 10
 
-# Walking on top of water or lava. Frost walker and lily pads are allowed for.
+# Walking, jumping or standing on top of water or lava. Frost walker and lily pads are allowed for.
 jesus:
   enabled: true
   action: kick

@@ -71,7 +71,8 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(movement, this);
         getServer().getPluginManager().registerEvents(new CombatChecks(this, flags), this);
         getServer().getPluginManager().registerEvents(new CriticalsCheck(this, flags), this);
-        getServer().getPluginManager().registerEvents(new ExtraMovementChecks(this, flags), this);
+        ExtraMovementChecks extra = new ExtraMovementChecks(this, flags);
+        getServer().getPluginManager().registerEvents(extra, this);
         getServer().getPluginManager().registerEvents(new ActionChecks(this, flags), this);
         getServer().getPluginManager().registerEvents(new AdvancedMovement(this, flags), this);
         getServer().getPluginManager().registerEvents(new ItemChecks(this, flags), this);
@@ -80,6 +81,7 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(vehicles, this);
         vehicles.start();
         movement.start();
+        extra.start();
         // after the checks, so a move that gets caught isn't saved as a safe spot
         getServer().getPluginManager().registerEvents(setbacks, this);
         getCommand("sentinel").setExecutor(new SentinelCommand(this));

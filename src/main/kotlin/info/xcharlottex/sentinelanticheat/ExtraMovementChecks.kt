@@ -1,5 +1,6 @@
 package info.xcharlottex.sentinelanticheat
 
+import org.bukkit.Bukkit
 import org.bukkit.GameMode
 import org.bukkit.Location
 import org.bukkit.Material
@@ -26,7 +27,7 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
 
     private class State {
         var graceUntil = 0L
-        var onWater = 0
+        val water = WaterWalk()
         val slowMoves = ArrayDeque<Double>()
     }
 
@@ -52,9 +53,7 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
         if (from.world != to.world || plugin.canBypass(player)) return
         val state = state(player)
         if (now() < state.graceUntil || plugin.lag().settling(player) || plugin.lag().stalled(player) || isExempt(player) || Surroundings.nearTrickyBlocks(player)) {
-            state.onWater = 0
             state.slowMoves.clear()
-            if (!isExempt(player)) checkJesus(player, state, from, to)
             return
         }
         checkNoFall(player, from, to)
@@ -104,33 +103,49 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
         }
     }
 
-    private fun checkJesus(player: Player, state: State, from: Location, to: Location) {
-        if (!plugin.settings().on(Check.JESUS)) return
-        val box = boxAt(player, from, to)
-        val world = to.world
-        val walkingOnTop = !player.isInWater && !player.isInLava && !player.isSwimming &&
-            Surroundings.liquidUnder(world, box) &&
-            !Surroundings.groundAt(world, box, player) &&
-            to.y >= from.y - 0.01 &&
-            hypot(to.x - from.x, to.z - from.z) > 0.08
-        val boots = player.inventory.boots
-        val frostWalker = boots != null && boots.containsEnchantment(Enchantment.FROST_WALKER)
-        val lilyPad = to.block.type == Material.LILY_PAD || to.clone().subtract(0.0, 0.1, 0.0).block.type == Material.LILY_PAD
-        if (!walkingOnTop || frostWalker || lilyPad) {
-            state.onWater = 0
+    fun start() {
+        Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
+            if (plugin.settings().on(Check.JESUS)) Bukkit.getOnlinePlayers().forEach(::checkJesus)
+        }, 1L, 1L)
+    }
+
+    // looks every tick instead of on every move, so standing still on water counts too
+    private fun checkJesus(player: Player) {
+        if (plugin.canBypass(player)) return
+        val state = state(player)
+        if (now() < state.graceUntil || plugin.lag().settling(player) || plugin.lag().stalled(player)) return
+        if (canStayUp(player)) {
+            state.water.reset()
             return
         }
-        state.onWater++
-        if (state.onWater >= WATER_MOVES) {
-            flags.strike(player, Check.JESUS, "walked on top of ${if (to.clone().subtract(0.0, 0.1, 0.0).block.type == Material.LAVA) "lava" else "water"}")
-            state.onWater = 0
-        }
+        val at = player.location
+        if (!state.water.tick(placeOf(player, at), at.y)) return
+        val lava = at.clone().subtract(0.0, 0.2, 0.0).block.type == Material.LAVA
+        flags.strike(player, Check.JESUS, "stayed on top of ${if (lava) "lava" else "water"}")
+    }
+
+    /** Fair ways to stay above water. */
+    private fun canStayUp(player: Player): Boolean {
+        if (player.gameMode == GameMode.CREATIVE || player.gameMode == GameMode.SPECTATOR) return true
+        if (player.allowFlight || player.isFlying || player.isGliding || player.isRiptiding || player.isDead) return true
+        if (player.isInsideVehicle || player.isClimbing) return true
+        if (player.hasPotionEffect(PotionEffectType.LEVITATION) || player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) return true
+        val boots = player.inventory.boots
+        return boots != null && boots.containsEnchantment(Enchantment.FROST_WALKER)
+    }
+
+    private fun placeOf(player: Player, at: Location): WaterWalk.Place {
+        if (player.isInWater || player.isInLava || player.isSwimming) return WaterWalk.Place.IN_LIQUID
+        val box = player.boundingBox
+        // lily pads, boats and blocks just under the surface all count as ground
+        if (Surroundings.groundAt(at.world, box, player)) return WaterWalk.Place.GROUND
+        return if (Surroundings.liquidUnder(at.world, box)) WaterWalk.Place.ON_TOP else WaterWalk.Place.AIR
     }
 
     private fun pause(player: Player, millis: Long) {
         val state = state(player)
         state.graceUntil = max(state.graceUntil, now() + millis)
-        state.onWater = 0
+        state.water.reset()
         state.slowMoves.clear()
     }
 
@@ -156,7 +171,6 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
         // lag compensation waits for the player's game to catch up, this is just the minimum
         const val KNOCKBACK_GRACE = 1000L
         const val SAMPLE = 10
-        const val WATER_MOVES = 12
         // blocks a tick a player walks for each point of movement speed
         const val WALK_DISTANCE = 2.16
     }
