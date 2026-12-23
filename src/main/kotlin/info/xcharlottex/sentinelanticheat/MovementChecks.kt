@@ -31,6 +31,7 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         var floating = 0
         var lastY = Double.NaN
         var graceUntil = 0L
+        var flyGraceUntil = 0L
         var slipperyUntil = 0L
         val moves = ArrayDeque<Double>()
         val lunge = LungeBoost()
@@ -60,7 +61,9 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
             } else if (Surroundings.onSlipperyBlocks(player)) {
                 state.slipperyUntil = now() + GRACE
             }
-            if (catchingUp(player)) state.floating = 0
+            // levitation carries players up, which looks just like flying
+            if (player.hasPotionEffect(PotionEffectType.LEVITATION)) state.flyGraceUntil = now() + GRACE
+            if (catchingUp(player) || now() < state.flyGraceUntil) state.floating = 0
             else if (settings.on(Check.FLY) && now() >= state.graceUntil) checkFly(player, state, y)
             state.lastY = y
         }
@@ -73,7 +76,9 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
             else -> 0
         }
         val jumpBoost = player.getPotionEffect(PotionEffectType.JUMP_BOOST)?.amplifier?.plus(1) ?: 0
-        if (state.floating > plugin.settings().maxAirTicks() + jumpBoost * 4) {
+        // slow falling hangs a little longer at the top of a jump, but still comes down
+        val hang = if (player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) SLOW_FALL_HANG else 0
+        if (state.floating > plugin.settings().maxAirTicks() + jumpBoost * 4 + hang) {
             flags.strike(player, Check.FLY, String.format(Locale.ROOT, "floated for %.1f seconds", state.floating / 20.0))
             state.floating = 0
         }
@@ -140,7 +145,6 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         if (player.gameMode == GameMode.CREATIVE || player.gameMode == GameMode.SPECTATOR) return true
         if (player.allowFlight || player.isFlying || player.isGliding || player.isRiptiding || player.isDead) return true
         if (player.isInsideVehicle || player.isClimbing || player.isInWater || player.isInLava || player.isSwimming) return true
-        if (player.hasPotionEffect(PotionEffectType.LEVITATION) || player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) return true
         return !quick && Surroundings.nearTrickyBlocks(player)
     }
 
@@ -178,5 +182,6 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         const val KNOCKBACK_GRACE = 1000L
         const val SPEED_SAMPLE = 10
         const val SWAP_MILLIS = 150L
+        const val SLOW_FALL_HANG = 10
     }
 }

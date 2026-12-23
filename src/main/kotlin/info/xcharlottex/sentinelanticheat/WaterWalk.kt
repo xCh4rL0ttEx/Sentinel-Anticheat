@@ -14,14 +14,16 @@ class WaterWalk {
     private var sinceWet = DRY_TICKS
 
     /** True when it's gone on long enough to count. */
-    fun tick(place: Place, y: Double): Boolean {
+    @JvmOverloads
+    fun tick(place: Place, y: Double, slowFalling: Boolean = false): Boolean {
         sinceWet = if (place == Place.IN_LIQUID) 0 else sinceWet + 1
         // swimmers can pop out of the water, but only from inside it
         val jumped = last == Place.ON_TOP && y - lastY > JUMP && sinceWet > DRY_TICKS
         when (place) {
             Place.GROUND -> score = 0
             // floating at the surface dips in and out, and spends longer in than out
-            Place.IN_LIQUID -> score = maxOf(0, score - 2)
+            // with slow falling they spend longer out, so any dip clears it
+            Place.IN_LIQUID -> score = if (slowFalling) 0 else maxOf(0, score - 2)
             Place.ON_TOP -> score++
             Place.AIR -> {}
         }

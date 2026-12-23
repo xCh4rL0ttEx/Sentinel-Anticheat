@@ -14,6 +14,10 @@ object Jumps {
         return strength + boost * 0.1
     }
 
+    /** Blocks a tick levitation carries them up, 0 without it. */
+    fun levitation(player: Player): Double =
+        (player.getPotionEffect(PotionEffectType.LEVITATION)?.amplifier?.plus(1) ?: 0) * 0.05
+
     /** How high a jump that starts at this speed gets. */
     @JvmStatic
     fun height(speed: Double): Double {

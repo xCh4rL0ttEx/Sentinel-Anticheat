@@ -58,7 +58,6 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
         if (player.gameMode == GameMode.CREATIVE || player.gameMode == GameMode.SPECTATOR) return true
         if (player.allowFlight || player.isFlying || player.isGliding || player.isRiptiding || player.isDead) return true
         if (player.isInsideVehicle || player.isClimbing || player.isInWater || player.isInLava || player.isSwimming) return true
-        if (player.hasPotionEffect(PotionEffectType.LEVITATION) || player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) return true
         return Surroundings.nearTrickyBlocks(player)
     }
 
@@ -110,6 +109,12 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
 
         val box = player.boundingBox.shift(to.x - from.x, to.y - from.y, to.z - from.z)
         checkPhase(player, from, box)
+        // levitation carries players up, so their height and fall don't mean anything
+        if (player.hasPotionEffect(PotionEffectType.LEVITATION)) {
+            resetAir(state)
+            state.knock = null
+            return
+        }
         state.knock?.let { checkVelocity(player, state, it, from, to) }
         if (now < state.knockUntil || plugin.lag().settling(player)) {
             resetAir(state)
@@ -159,6 +164,10 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
     // gravity speeds you up, so after a while in the air a fall should be quick
     private fun checkGlide(player: Player, state: State, dy: Double) {
         if (!on(Check.GLIDE)) return
+        if (player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) {
+            state.falling = 0
+            return
+        }
         state.falling = if (dy < 0) state.falling + 1 else 0
         if (state.falling >= GLIDE_MOVES && dy > -0.35) {
             strike(player, Check.GLIDE, String.format(Locale.ROOT, "falling at only %.1f blocks a second", -dy * 20))

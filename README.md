@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.25.0)**
+**Working now (version 0.26.0)**
 
 **34 checks**
 
@@ -139,6 +139,7 @@ You can change what each check does in the staff menu or in `config.yml`, or tur
 Players with high ping or a shaky connection can look like they're cheating. Sentinel-AC deals with this by sending each player a tiny ping packet a few times a second and timing the reply.
 
 - **Knockback, teleports and effects:** after any of these, the movement checks wait until the player's game confirms it has received the change, then give it a moment to settle. A player on 30ms ping gets checked again almost straight away, and a player on 400ms isn't flagged for moving the old way. The Velocity check only starts measuring once the knockback has really arrived.
+- **Slow Falling, Levitation and Jump Boost:** the movement checks still run with these effects, using limits that fit them. Only the checks an effect makes impossible to judge are skipped, such as Glide with Slow Falling, or Fly with Levitation.
 - **Reach:** the plugin remembers where every player was over the last second and a half. When someone hits a player, reach is measured against where that player was on the attacker's screen, based on the attacker's real delay.
 - **Lag spikes:** if a player stops answering, their connection has frozen. Checks pause, and stay paused for a second after it recovers, so the burst of catch-up movement isn't flagged as Timer or Speed.
 - **Can't be abused:** a cheat that ignores the pings only gets a few seconds of leeway before the checks run anyway.

@@ -65,6 +65,28 @@ class WaterWalkTest {
     }
 
     @Test
+    void slowFallingSwimmersAreFine() {
+        WaterWalk walk = new WaterWalk();
+        double y = 61;
+        double speed = 0;
+        for (int i = 0; i < 2000; i++) {
+            assertEquals(false, walk.tick(place(y), y, true), "tick " + i);
+            if (y < WATER) speed += 0.04;
+            y += speed;
+            double gravity = speed <= 0 ? 0.01 : 0.08;
+            speed = y < WATER ? speed * 0.8 - 0.005 : (speed - gravity) * 0.98;
+        }
+    }
+
+    @Test
+    void slowFallingDoesNotHideIt() {
+        WaterWalk walk = new WaterWalk();
+        int caught = 0;
+        for (int i = 0; i < 40; i++) if (walk.tick(ON_TOP, BLOCK, true)) caught++;
+        assertEquals(2, caught);
+    }
+
+    @Test
     void jumpingInAndOverIsFine() {
         WaterWalk walk = new WaterWalk();
         for (int i = 0; i < 200; i++) {

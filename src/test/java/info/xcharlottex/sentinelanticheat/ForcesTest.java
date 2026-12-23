@@ -106,6 +106,26 @@ class ForcesTest {
         for (double jump = 0; jump <= 1.4; jump += 0.1) assertEquals(0, caught(jump, Double.NaN, 200), "jump " + jump);
     }
 
+    private static int caughtSlowFalling(double jump, boolean hovers) {
+        AirTime air = new AirTime();
+        double y = 100;
+        double speed = jump;
+        int caught = 0;
+        for (int i = 0; i < 200; i++) {
+            if (i % 2 == 0 && air.tick(false, y, 2, 40, AirTime.SLOW_DROP)) caught++;
+            if (hovers) continue;
+            y += speed;
+            speed = (speed - (speed <= 0 ? 0.01 : 0.08)) * 0.98;
+        }
+        return caught;
+    }
+
+    @Test
+    void slowFallingHorses() {
+        for (double jump = 0; jump <= 1.4; jump += 0.1) assertEquals(0, caughtSlowFalling(jump, false), "jump " + jump);
+        assertTrue(caughtSlowFalling(0, true) >= 2);
+    }
+
     @Test
     void flyingHorsesAreCaught() {
         assertTrue(caught(0, 0, 100) >= 2);

@@ -41,8 +41,7 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
     private fun isExempt(player: Player): Boolean {
         if (player.gameMode == GameMode.CREATIVE || player.gameMode == GameMode.SPECTATOR) return true
         if (player.allowFlight || player.isFlying || player.isGliding || player.isRiptiding || player.isDead) return true
-        if (player.isInsideVehicle || player.isClimbing || player.isInWater || player.isInLava || player.isSwimming) return true
-        return player.hasPotionEffect(PotionEffectType.LEVITATION) || player.hasPotionEffect(PotionEffectType.SLOW_FALLING)
+        return player.isInsideVehicle || player.isClimbing || player.isInWater || player.isInLava || player.isSwimming
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -56,7 +55,8 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
             state.slowMoves.clear()
             return
         }
-        checkNoFall(player, from, to)
+        // both effects take away fall damage, so there's nothing to fake
+        if (!player.hasPotionEffect(PotionEffectType.LEVITATION) && !player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) checkNoFall(player, from, to)
         checkStep(player, from, to)
         checkNoSlow(player, state, from, to)
     }
@@ -78,8 +78,8 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
         if (!plugin.settings().on(Check.STEP)) return
         val rise = to.y - from.y
         val stepHeight = player.getAttribute(Attribute.STEP_HEIGHT)?.value ?: 0.6
-        // the start of a jump can look like a step, more so with Jump Boost
-        if (rise <= maxOf(stepHeight, 0.6, Jumps.speed(player)) + 0.1) return
+        // the start of a jump can look like a step, more so with Jump Boost or Levitation
+        if (rise <= maxOf(stepHeight, 0.6, Jumps.speed(player), Jumps.levitation(player)) + 0.1) return
         if (!Surroundings.groundAt(from.world, player.boundingBox, player)) return
         if (!Surroundings.groundAt(to.world, boxAt(player, from, to), player)) return
         flags.strike(player, Check.STEP, String.format(Locale.ROOT, "stepped up %.2f blocks at once", rise))
@@ -119,7 +119,8 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
             return
         }
         val at = player.location
-        if (!state.water.tick(placeOf(player, at), at.y)) return
+        val slowFalling = player.hasPotionEffect(PotionEffectType.SLOW_FALLING)
+        if (!state.water.tick(placeOf(player, at), at.y, slowFalling)) return
         val lava = at.clone().subtract(0.0, 0.2, 0.0).block.type == Material.LAVA
         flags.strike(player, Check.JESUS, "stayed on top of ${if (lava) "lava" else "water"}")
     }
@@ -129,7 +130,7 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
         if (player.gameMode == GameMode.CREATIVE || player.gameMode == GameMode.SPECTATOR) return true
         if (player.allowFlight || player.isFlying || player.isGliding || player.isRiptiding || player.isDead) return true
         if (player.isInsideVehicle || player.isClimbing) return true
-        if (player.hasPotionEffect(PotionEffectType.LEVITATION) || player.hasPotionEffect(PotionEffectType.SLOW_FALLING)) return true
+        if (player.hasPotionEffect(PotionEffectType.LEVITATION)) return true
         val boots = player.inventory.boots
         return boots != null && boots.containsEnchantment(Enchantment.FROST_WALKER)
     }

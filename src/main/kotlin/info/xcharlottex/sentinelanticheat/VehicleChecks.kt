@@ -48,7 +48,9 @@ internal class VehicleChecks(private val plugin: SentinelAnticheat, private val 
                 air.reset()
                 continue
             }
-            if (air.tick(Surroundings.holdsUpBoat(mount), mount.location.y, TICKS.toInt(), most)) {
+            // slow falling mounts still drift down
+            val drop = if (mount.hasPotionEffect(PotionEffectType.SLOW_FALLING)) AirTime.SLOW_DROP else AirTime.REAL_DROP
+            if (air.tick(Surroundings.holdsUpBoat(mount), mount.location.y, TICKS.toInt(), most, drop)) {
                 flags.strike(player, Check.HORSE_FLY, "kept a ${mount.type.key.key.replace('_', ' ')} up in the air")
             }
         }
@@ -60,7 +62,7 @@ internal class VehicleChecks(private val plugin: SentinelAnticheat, private val 
     /** Fair ways for a mount to be off the ground. */
     private fun canStayUp(mount: LivingEntity, rider: Player): Boolean {
         if (!mount.hasGravity() || mount.isInsideVehicle) return true
-        if (mount.hasPotionEffect(PotionEffectType.LEVITATION) || mount.hasPotionEffect(PotionEffectType.SLOW_FALLING)) return true
+        if (mount.hasPotionEffect(PotionEffectType.LEVITATION)) return true
         // hanging from someone else's lead, like under a happy ghast
         if (mount.isLeashed && mount.leashHolder != rider) return true
         return mount.getNearbyEntities(0.5, 1.0, 0.5).any { it is Boat || it is Shulker || it is HappyGhast }
