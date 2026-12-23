@@ -33,6 +33,7 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
         var boostedAt = 0L
         var groundY = Double.NaN
         var highest = 0.0
+        var jump = 0.0
         var falling = 0
         var climbing = 0
         var hovering = 0
@@ -119,6 +120,8 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
             state.groundY = to.y
             state.highest = 0.0
             state.falling = 0
+            // kept for the whole jump, in case the effect runs out in the air
+            state.jump = Jumps.speed(player)
             return
         }
         if (state.groundY.isNaN()) state.groundY = from.y
@@ -142,8 +145,7 @@ internal class AdvancedMovement(private val plugin: SentinelAnticheat, private v
     // spider and high jump: rising further than a jump can take you
     private fun checkHeight(player: Player, state: State, to: Location, box: org.bukkit.util.BoundingBox) {
         state.highest = max(state.highest, to.y - state.groundY)
-        val boost = player.getPotionEffect(PotionEffectType.JUMP_BOOST)?.amplifier?.plus(1) ?: 0
-        val allowed = 1.35 + boost * 0.75
+        val allowed = Jumps.height(max(state.jump, Jumps.speed(player))) + 0.1
         if (state.highest <= allowed) return
         val climbing = Surroundings.besideWall(to.world, box)
         val check = if (climbing) Check.SPIDER else Check.HIGH_JUMP

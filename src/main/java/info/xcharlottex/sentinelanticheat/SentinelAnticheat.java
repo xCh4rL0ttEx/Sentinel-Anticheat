@@ -80,6 +80,9 @@ public final class SentinelAnticheat extends JavaPlugin implements Listener {
         VehicleChecks vehicles = new VehicleChecks(this, flags);
         getServer().getPluginManager().registerEvents(vehicles, this);
         vehicles.start();
+        DamageChecks damage = new DamageChecks(this, flags);
+        getServer().getPluginManager().registerEvents(damage, this);
+        damage.start();
         movement.start();
         extra.start();
         // after the checks, so a move that gets caught isn't saved as a safe spot

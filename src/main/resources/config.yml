@@ -57,7 +57,7 @@ fly:
   strike-window: 30
 
 # Moving too fast. 4 means four times their normal walking or sprinting speed,
-# over half a second. Speed potions, ice and knockback are allowed for.
+# over half a second. Speed potions, ice, knockback and Lunge spears are allowed for.
 speed:
   enabled: true
   action: kick
@@ -96,6 +96,30 @@ boat-fly:
   action: ban
   max-air-seconds: 1.5
   strikes: 2
+  strike-window: 30
+
+# Horses, donkeys, llamas, camels, pigs and striders staying in the air.
+horse-fly:
+  enabled: true
+  action: kick
+  max-air-seconds: 2
+  strikes: 2
+  strike-window: 30
+
+# Faking what damage is worked out from: a fall for the mace, or speed for arrows.
+damage:
+  enabled: true
+  action: kick
+  strikes: 2
+  strike-window: 60
+
+# Weapons with enchantments above the normal limit, or too much added attack damage.
+# Turn this off if your server gives players weapons like that.
+illegal-weapon:
+  enabled: true
+  action: alert
+  max-attack-damage: 20
+  strikes: 1
   strike-window: 30
 
 # Saying they're on the ground while falling through the air, to skip fall damage.

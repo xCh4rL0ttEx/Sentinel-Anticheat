@@ -16,12 +16,12 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.24.0)**
+**Working now (version 0.25.0)**
 
-**31 checks**
+**34 checks**
 
-- **Combat:** Reach, Killaura (several targets at once, hitting things they aren't looking at, hitting through walls, snapping onto targets), Criticals, Auto clicker, Velocity, Fast bow, Auto totem, Impossible look
-- **Movement:** Fly, Speed, Boat fly, No fall, Jesus, Step, No slow, Timer, Spider, High jump, Glide, Phase, Elytra fly, Fast ladder, Invalid movement
+- **Combat:** Reach, Killaura (several targets at once, hitting things they aren't looking at, hitting through walls, snapping onto targets), Criticals, Auto clicker, Velocity, Fast bow, Auto totem, Impossible look, Damage, Illegal weapon
+- **Movement:** Fly, Speed, Boat fly, Horse fly, No fall, Jesus, Step, No slow, Timer, Spider, High jump, Glide, Phase, Elytra fly, Fast ladder, Invalid movement
 - **World:** Fast break, Fast place, Scaffold, Nuker, Ghost hand, X-ray, Fast eat
 - **Chat:** Chat spam
 
@@ -37,10 +37,13 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 | Velocity | don't get knocked back when hit |
 | Fast bow | shoot a bow too many times a second |
 | Auto totem | get a new totem in their offhand straight after one pops |
+| Damage | fake a long fall for a stronger mace hit, or fake speed for stronger arrows |
+| Illegal weapon | use a weapon with enchantments or attack damage above the normal limit |
 | Impossible look | look further up or down than the game allows |
 | Fly | float in the air without falling |
-| Speed | move much faster than they should |
+| Speed | move much faster than they should (the Lunge spear enchantment is allowed for) |
 | Boat fly | keep a boat up in the air instead of falling |
+| Horse fly | keep a horse, donkey, llama, camel, pig or strider up in the air |
 | No fall | say they're on the ground while falling, to skip fall damage |
 | Jesus | walk, jump or stand on top of water or lava |
 | Step | step straight up a full block or more without jumping |
@@ -123,8 +126,8 @@ It looks at what players do in the world. It can't see inside someone's client, 
 | Check | What it does by default |
 | --- | --- |
 | Fly, Killaura, Boat fly, Impossible look | Ban |
-| Reach, Fast break, Chat spam, Speed, Criticals, No fall, Jesus, Step, No slow, Fast place, Auto clicker, Timer, Spider, High jump, Glide, Fast ladder, Fast bow, Fast eat, Auto totem, Scaffold, Nuker, Ghost hand | Kick |
-| Phase, Velocity, Elytra fly, X-ray, Invalid movement | Alert staff (newer or harder to prove, so watch them first) |
+| Reach, Fast break, Chat spam, Speed, Criticals, No fall, Jesus, Step, No slow, Fast place, Auto clicker, Timer, Spider, High jump, Glide, Fast ladder, Fast bow, Fast eat, Auto totem, Scaffold, Nuker, Ghost hand, Horse fly, Damage | Kick |
+| Phase, Velocity, Elytra fly, X-ray, Invalid movement, Illegal weapon | Alert staff (newer or harder to prove, so watch them first) |
 
 6. Repeat offenders are banned. By default, 3 flags from any checks within 30 minutes is a 7 day ban, even if each one was only a kick.
 7. When Sentinel-AC bans someone by itself, it sends a report to Sentinel-Database (see [Sentinel-Database](#sentinel-database) below).
@@ -176,7 +179,7 @@ If your server lets Bedrock players in through [Geyser](https://geysermc.org), S
 
 Geyser translates Bedrock movement into Java movement, which isn't perfect, so some checks would flag innocent Bedrock players. By default (`bedrock.mode: loose`):
 
-- **Skipped for Bedrock players:** Timer, Velocity, Phase, Step, No fall, Jesus, Spider, Glide, High jump, No slow, Fast ladder, Impossible look, Criticals and Invalid movement
+- **Skipped for Bedrock players:** Timer, Velocity, Phase, Step, No fall, Jesus, Spider, Glide, High jump, No slow, Fast ladder, Impossible look, Criticals, Invalid movement, Horse fly and Damage
 - **Also skipped for touch players** (phones and tablets): Scaffold, Nuker, Ghost hand, and the parts of Killaura that check where they're looking, because touch players tap on things without looking at them
 - **A bit more leeway:** half a block of extra reach and 20% extra speed
 - **Still checked:** Fly, Speed, Reach, Killaura (too many targets), Boat fly, Elytra fly, Fast break, Fast place, Auto clicker, Fast bow, Fast eat, Auto totem, X-ray and Chat spam

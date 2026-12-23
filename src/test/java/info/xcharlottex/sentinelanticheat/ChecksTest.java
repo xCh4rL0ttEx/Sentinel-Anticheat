@@ -62,7 +62,7 @@ class ChecksTest {
         try (var file = new InputStreamReader(getClass().getResourceAsStream("/config.yml"), StandardCharsets.UTF_8)) {
             Settings settings = Settings.from(YamlConfiguration.loadConfiguration(file));
             assertEquals(Check.values().length, settings.running().size());
-            assertEquals(31, Check.values().length);
+            assertEquals(34, Check.values().length);
             assertEquals(22, settings.num("timer.max-rate", 0));
             assertEquals(0.2, settings.critMinHeight());
             assertEquals(30, settings.boatAirTicks());

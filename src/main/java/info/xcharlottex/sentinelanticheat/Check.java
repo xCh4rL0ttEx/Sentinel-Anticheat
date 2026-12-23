@@ -32,7 +32,10 @@ enum Check {
     GHOST_HAND("Ghost hand", "ghost-hand"),
     XRAY("X-ray", "xray"),
     IMPOSSIBLE_LOOK("Impossible look", "impossible-look"),
-    INVALID_MOVEMENT("Invalid movement", "invalid-movement");
+    INVALID_MOVEMENT("Invalid movement", "invalid-movement"),
+    HORSE_FLY("Horse fly", "horse-fly"),
+    DAMAGE("Damage", "damage"),
+    ILLEGAL_WEAPON("Illegal weapon", "illegal-weapon");
 
     final String label;
     final String path;

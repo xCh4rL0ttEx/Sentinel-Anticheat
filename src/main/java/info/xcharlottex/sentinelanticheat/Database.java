@@ -75,7 +75,7 @@ final class Database {
             case AUTO_CLICKER -> "auto_clicking";
             case VELOCITY -> "velocity";
             case IMPOSSIBLE_LOOK -> "aimbot";
-            case FLY, BOAT_FLY, GLIDE, ELYTRA_FLY, HIGH_JUMP, SPIDER, JESUS -> "fly";
+            case FLY, BOAT_FLY, HORSE_FLY, GLIDE, ELYTRA_FLY, HIGH_JUMP, SPIDER, JESUS -> "fly";
             case SPEED, TIMER, NO_SLOW, STEP, FAST_LADDER -> "speed";
             case SCAFFOLD -> "scaffold";
             case XRAY -> "xray";

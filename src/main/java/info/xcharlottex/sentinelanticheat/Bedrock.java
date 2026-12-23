@@ -54,7 +54,7 @@ final class Bedrock implements Listener {
     static final Set<Check> SKIPPED = EnumSet.of(
             Check.TIMER, Check.VELOCITY, Check.PHASE, Check.STEP, Check.NO_FALL, Check.JESUS, Check.SPIDER,
             Check.GLIDE, Check.HIGH_JUMP, Check.NO_SLOW, Check.FAST_LADDER, Check.IMPOSSIBLE_LOOK,
-            Check.CRITICALS, Check.INVALID_MOVEMENT);
+            Check.CRITICALS, Check.INVALID_MOVEMENT, Check.HORSE_FLY, Check.DAMAGE);
 
     // touch players tap on things without looking at them
     static final Set<Check> SKIPPED_ON_TOUCH = EnumSet.of(Check.SCAFFOLD, Check.NUKER, Check.GHOST_HAND);

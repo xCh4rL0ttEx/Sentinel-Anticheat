@@ -78,8 +78,8 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
         if (!plugin.settings().on(Check.STEP)) return
         val rise = to.y - from.y
         val stepHeight = player.getAttribute(Attribute.STEP_HEIGHT)?.value ?: 0.6
-        if (rise <= max(stepHeight, 0.6) + 0.1) return
-        // a jump is never more than about half a block in one move, so this must be a step
+        // the start of a jump can look like a step, more so with Jump Boost
+        if (rise <= maxOf(stepHeight, 0.6, Jumps.speed(player)) + 0.1) return
         if (!Surroundings.groundAt(from.world, player.boundingBox, player)) return
         if (!Surroundings.groundAt(to.world, boxAt(player, from, to), player)) return
         flags.strike(player, Check.STEP, String.format(Locale.ROOT, "stepped up %.2f blocks at once", rise))

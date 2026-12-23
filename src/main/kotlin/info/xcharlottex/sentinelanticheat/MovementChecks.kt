@@ -3,16 +3,21 @@ package info.xcharlottex.sentinelanticheat
 import org.bukkit.Bukkit
 import org.bukkit.GameMode
 import org.bukkit.attribute.Attribute
+import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.player.PlayerAnimationEvent
+import org.bukkit.event.player.PlayerAnimationType
 import org.bukkit.event.player.PlayerChangedWorldEvent
+import org.bukkit.event.player.PlayerItemHeldEvent
 import org.bukkit.event.player.PlayerMoveEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerRespawnEvent
 import org.bukkit.event.player.PlayerTeleportEvent
 import org.bukkit.event.player.PlayerVelocityEvent
+import org.bukkit.inventory.ItemStack
 import org.bukkit.potion.PotionEffectType
 import java.util.Locale
 import java.util.UUID
@@ -28,6 +33,9 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         var graceUntil = 0L
         var slipperyUntil = 0L
         val moves = ArrayDeque<Double>()
+        val lunge = LungeBoost()
+        var putAwayLevel = 0
+        var putAwayAt = 0L
     }
 
     private val states = HashMap<UUID, State>()
@@ -77,12 +85,13 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         val to = event.to
         if (!plugin.settings().on(Check.SPEED) || plugin.canBypass(player) || event.from.world != to.world) return
         val state = state(player)
+        val distance = state.lunge.without(hypot(to.x - event.from.x, to.z - event.from.z), now())
         if (now() < state.graceUntil || now() < state.slipperyUntil || catchingUp(player) || isExempt(player, quick = true)) {
             state.moves.clear()
             return
         }
 
-        state.moves.addLast(hypot(to.x - event.from.x, to.z - event.from.z))
+        state.moves.addLast(distance)
         if (state.moves.size > SPEED_SAMPLE) state.moves.removeFirst()
         if (state.moves.size < SPEED_SAMPLE) return
 
@@ -91,6 +100,33 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
             flags.strike(player, Check.SPEED, String.format(Locale.ROOT, "moving %.1f blocks a second", average * 20))
             state.moves.clear()
         }
+    }
+
+    private fun lungeLevel(item: ItemStack?): Int {
+        if (item == null || !item.type.name.endsWith("_SPEAR")) return 0
+        return item.getEnchantmentLevel(Enchantment.LUNGE)
+    }
+
+    // Lunge throws players forward when they jab, which isn't a speed hack
+    @EventHandler(priority = EventPriority.MONITOR)
+    fun onJab(event: PlayerAnimationEvent) {
+        val player = event.player
+        // Lunge needs food, 7 before the jab and up to 3 goes on it
+        if (event.animationType != PlayerAnimationType.ARM_SWING || player.foodLevel < 4) return
+        val state = state(player)
+        var level = lungeLevel(player.inventory.itemInMainHand)
+        // lunge swapping puts the spear away in the same moment
+        if (level == 0 && now() - state.putAwayAt < SWAP_MILLIS) level = state.putAwayLevel
+        if (level > 0) state.lunge.jab(level, now(), plugin.lag().ping(player).toLong())
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onSwap(event: PlayerItemHeldEvent) {
+        val level = lungeLevel(event.player.inventory.getItem(event.previousSlot))
+        if (level == 0) return
+        val state = state(event.player)
+        state.putAwayLevel = level
+        state.putAwayAt = now()
     }
 
     /** Walking speed per tick, with sprinting, potions and plugins included. */
@@ -141,5 +177,6 @@ internal class MovementChecks(private val plugin: SentinelAnticheat, private val
         // lag compensation waits for the player's game to catch up, this is just the minimum
         const val KNOCKBACK_GRACE = 1000L
         const val SPEED_SAMPLE = 10
+        const val SWAP_MILLIS = 150L
     }
 }
