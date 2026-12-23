@@ -22,7 +22,7 @@ class ForcesTest {
             long now = 10_000 + i * 50L;
             if (i % every == 0) {
                 push[i + lateTicks] = 0.458 * level;
-                if (jabs) boost.jab(level, now, lateTicks * 50L);
+                if (jabs) boost.push(level, now, lateTicks * 50L);
             }
             speed += push[i];
             moves[i] = boost.without(speed, now);
@@ -75,7 +75,7 @@ class ForcesTest {
     @Test
     void lungeWearsOff() {
         LungeBoost boost = new LungeBoost();
-        boost.jab(3, 10_000, 0);
+        boost.push(3, 10_000, 0);
         double left = 0;
         for (int i = 0; i < 80; i++) left = boost.without(1.1, 10_000 + i * 50L);
         assertTrue(left > 1.0);
