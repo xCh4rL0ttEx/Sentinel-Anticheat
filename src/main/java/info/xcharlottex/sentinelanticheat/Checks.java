@@ -15,22 +15,28 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 /** Watches what players do and gives strikes. */
 final class Checks implements Listener {
 
     private static final double NORMAL_REACH = 3;
+    private static final long SWAP_MILLIS = 250;
 
     private final SentinelAnticheat plugin;
     private final Flags flags;
     private final RecentTimes<UUID> breaks = new RecentTimes<>();
     private final ChatHistory chat = new ChatHistory();
+    private final Map<UUID, Long> spearPutAway = new HashMap<>();
 
     Checks(SentinelAnticheat plugin, Flags flags) {
         this.plugin = plugin;
@@ -88,6 +94,7 @@ final class Checks implements Listener {
         UUID id = event.getPlayer().getUniqueId();
         breaks.clear(id);
         chat.clear(id);
+        spearPutAway.remove(id);
         flags.forget(id);
     }
 
@@ -110,8 +117,27 @@ final class Checks implements Listener {
         AttributeInstance reach = player.getAttribute(Attribute.ENTITY_INTERACTION_RANGE);
         if (reach != null) limit += Math.max(0, reach.getValue() - NORMAL_REACH);
         limit += plugin.bedrock().extraReach(player);
-        if (player.getInventory().getItemInMainHand().getType().name().endsWith("_SPEAR")) limit += settings.spearExtra();
+        if (heldSpear(player)) limit += settings.spearExtra();
         return limit;
+    }
+
+    // a spear put away in the same moment as the hit still counts
+    private boolean heldSpear(Player player) {
+        if (isSpear(player.getInventory().getItemInMainHand())) return true;
+        Long putAway = spearPutAway.get(player.getUniqueId());
+        return putAway != null && System.currentTimeMillis() - putAway < SWAP_MILLIS;
+    }
+
+    private static boolean isSpear(ItemStack item) {
+        return item != null && item.getType().name().endsWith("_SPEAR");
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSwap(PlayerItemHeldEvent event) {
+        Player player = event.getPlayer();
+        if (isSpear(player.getInventory().getItem(event.getPreviousSlot()))) {
+            spearPutAway.put(player.getUniqueId(), System.currentTimeMillis());
+        }
     }
 
     /** Distance to the closest edge of the target, not its middle. */

@@ -21,7 +21,7 @@ alert-cooldown: 5
 # Gear that gives extra reach is allowed for.
 reach:
   enabled: true
-  action: kick
+  action: ban
   max-distance: 4.5
   spear-extra: 2
   strikes: 3
@@ -85,7 +85,7 @@ killaura:
 # min-height is how far off the ground a real critical needs, in blocks.
 criticals:
   enabled: true
-  action: kick
+  action: ban
   min-height: 0.2
   strikes: 4
   strike-window: 30
@@ -109,7 +109,7 @@ horse-fly:
 # Faking what damage is worked out from: a fall for the mace, or speed for arrows.
 damage:
   enabled: true
-  action: kick
+  action: ban
   strikes: 2
   strike-window: 60
 
@@ -147,7 +147,7 @@ step:
 # 1.2 means faster than 1.2 times their walking speed, when it should be much slower.
 no-slow:
   enabled: true
-  action: kick
+  action: ban
   max-times-normal: 1.2
   strikes: 3
   strike-window: 30
@@ -245,12 +245,12 @@ fast-eat:
   strike-window: 30
 
 # A new totem put in the offhand straight after one pops.
-# min-millis is the fastest a person could do it.
+# min-millis is the fastest a person could do it, with their ping taken off.
 auto-totem:
   enabled: true
-  action: kick
+  action: ban
   min-millis: 150
-  strikes: 2
+  strikes: 3
   strike-window: 60
 
 # Placing blocks without looking at where they go.

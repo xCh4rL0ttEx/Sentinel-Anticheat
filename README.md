@@ -16,7 +16,7 @@ It also links up with [Sentinel-Database](https://sentinel-database.org), a comm
 
 ## Features
 
-**Working now (version 0.26.0)**
+**Working now (version 0.27.0)**
 
 **34 checks**
 
@@ -125,8 +125,8 @@ It looks at what players do in the world. It can't see inside someone's client, 
 
 | Check | What it does by default |
 | --- | --- |
-| Fly, Killaura, Boat fly, Impossible look | Ban |
-| Reach, Fast break, Chat spam, Speed, Criticals, No fall, Jesus, Step, No slow, Fast place, Auto clicker, Timer, Spider, High jump, Glide, Fast ladder, Fast bow, Fast eat, Auto totem, Scaffold, Nuker, Ghost hand, Horse fly, Damage | Kick |
+| Fly, Killaura, Boat fly, Impossible look, Reach, Criticals, Auto totem, No slow, Damage | Ban |
+| Fast break, Chat spam, Speed, No fall, Jesus, Step, Fast place, Auto clicker, Timer, Spider, High jump, Glide, Fast ladder, Fast bow, Fast eat, Scaffold, Nuker, Ghost hand, Horse fly | Kick |
 | Phase, Velocity, Elytra fly, X-ray, Invalid movement, Illegal weapon | Alert staff (newer or harder to prove, so watch them first) |
 
 6. Repeat offenders are banned. By default, 3 flags from any checks within 30 minutes is a 7 day ban, even if each one was only a kick.

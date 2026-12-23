@@ -79,7 +79,8 @@ internal class ItemChecks(private val plugin: SentinelAnticheat, private val fla
 
     private fun tooQuick(player: Player): Long? {
         val popped = poppedAt[player.uniqueId] ?: return null
-        val took = System.currentTimeMillis() - popped
+        if (plugin.lag().stalled(player)) return null
+        val took = FairPlay.reaction(System.currentTimeMillis() - popped, plugin.lag().ping(player)) ?: return null
         return if (took < num("auto-totem.min-millis", 150.0)) took else null
     }
 
@@ -94,7 +95,7 @@ internal class ItemChecks(private val plugin: SentinelAnticheat, private val fla
         if (!toOffhand) return
         val took = tooQuick(player) ?: return
         poppedAt.remove(player.uniqueId)
-        flags.strike(player, Check.AUTO_TOTEM, "put a new totem in their offhand ${took}ms after one popped")
+        flags.strike(player, Check.AUTO_TOTEM, "put a new totem in their offhand ${took}ms after seeing one pop")
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -103,7 +104,7 @@ internal class ItemChecks(private val plugin: SentinelAnticheat, private val fla
         if (!on(Check.AUTO_TOTEM, player) || !isTotem(event.offHandItem)) return
         val took = tooQuick(player) ?: return
         poppedAt.remove(player.uniqueId)
-        flags.strike(player, Check.AUTO_TOTEM, "swapped a new totem into their offhand ${took}ms after one popped")
+        flags.strike(player, Check.AUTO_TOTEM, "swapped a new totem into their offhand ${took}ms after seeing one pop")
     }
 
     @EventHandler

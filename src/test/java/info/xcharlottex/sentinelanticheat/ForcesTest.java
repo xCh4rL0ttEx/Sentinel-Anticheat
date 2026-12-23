@@ -48,6 +48,23 @@ class ForcesTest {
     }
 
     @Test
+    void totemTimingAllowsForPing() {
+        // already on its way when the totem popped
+        assertEquals(null, FairPlay.reaction(40, 200));
+        // straight after seeing it, which nobody can do
+        assertEquals(10L, FairPlay.reaction(210, 200));
+        assertEquals(300L, FairPlay.reaction(350, 50));
+    }
+
+    @Test
+    void steppingDownIsARealFall() {
+        assertTrue(FairPlay.steppedDown(63.92, 64));
+        // the usual criticals hack hops
+        assertFalse(FairPlay.steppedDown(64.0625, 64));
+        assertFalse(FairPlay.steppedDown(64, 64));
+    }
+
+    @Test
     void jumpHeights() {
         assertEquals(1.25, Jumps.height(0.42), 0.01);
         // Jump Boost 2, then 10

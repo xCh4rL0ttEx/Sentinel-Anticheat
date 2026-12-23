@@ -45,6 +45,8 @@ internal class CriticalsCheck(private val plugin: SentinelAnticheat, private val
         if (!plugin.settings().on(Check.CRITICALS) || plugin.canBypass(player) || isExempt(player)) return
         val state = states[player.uniqueId] ?: return
 
+        if (FairPlay.steppedDown(player.location.y, state.groundY) || lowCeiling(player)) return
+
         // a jump goes up over a block and a real fall builds up fall distance
         val limit = plugin.settings().critMinHeight()
         if (state.highest < limit && player.fallDistance.toDouble() < limit) {
@@ -52,6 +54,10 @@ internal class CriticalsCheck(private val plugin: SentinelAnticheat, private val
                 String.format(Locale.ROOT, "critical hit after leaving the ground by only %.2f blocks", max(state.highest, player.fallDistance.toDouble())))
         }
     }
+
+    // there's no room to jump properly in a tunnel, so real criticals look tiny there
+    private fun lowCeiling(player: Player) =
+        player.world.hasCollisionsIn(player.boundingBox.expand(-0.05, 0.0, -0.05, -0.05, 0.5, -0.05))
 
     private fun isExempt(player: Player): Boolean {
         if (player.gameMode == GameMode.CREATIVE || player.gameMode == GameMode.SPECTATOR) return true

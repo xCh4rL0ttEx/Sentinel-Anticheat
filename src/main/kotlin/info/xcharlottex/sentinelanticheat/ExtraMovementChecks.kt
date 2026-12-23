@@ -87,7 +87,9 @@ internal class ExtraMovementChecks(private val plugin: SentinelAnticheat, privat
 
     private fun checkNoSlow(player: Player, state: State, from: Location, to: Location) {
         if (!plugin.settings().on(Check.NO_SLOW)) return
-        if (!player.isHandRaised || Surroundings.onSlipperyBlocks(player) || !Surroundings.onGround(player)) {
+        // spears don't slow anyone down while they're held ready
+        val spear = player.isHandRaised && player.activeItem.type.name.endsWith("_SPEAR")
+        if (!player.isHandRaised || spear || Surroundings.onSlipperyBlocks(player) || !Surroundings.onGround(player)) {
             state.slowMoves.clear()
             return
         }

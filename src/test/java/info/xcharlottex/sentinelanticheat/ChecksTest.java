@@ -79,7 +79,11 @@ class ChecksTest {
             assertEquals(4.5, settings.maxDistance());
             assertEquals(30, settings.maxPerSecond());
             assertEquals(LIMITS, settings.chat());
-            assertEquals(new Settings.Rule(true, 3, 30000, Punishments.Action.KICK), settings.rules().get(Check.REACH));
+            assertEquals(new Settings.Rule(true, 3, 30000, Punishments.Action.BAN), settings.rules().get(Check.REACH));
+            for (Check check : new Check[]{Check.CRITICALS, Check.AUTO_TOTEM, Check.NO_SLOW, Check.DAMAGE}) {
+                assertEquals(Punishments.Action.BAN, settings.rules().get(check).action(), check.label);
+            }
+            assertEquals(Punishments.Action.KICK, settings.rules().get(Check.SPEED).action());
             assertEquals(0x577BFF, settings.highlight().value());
         }
     }
